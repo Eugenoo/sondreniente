@@ -1,0 +1,125 @@
+<script setup lang="ts">
+import { ROOMS } from '~/data/site'
+import RoomShopping from '~/components/room/Shopping.vue'
+import RoomAbout from '~/components/room/About.vue'
+import RoomLookbook from '~/components/room/Lookbook.vue'
+import RoomMusic from '~/components/room/Music.vue'
+import RoomGaming from '~/components/room/Gaming.vue'
+import RoomColor from '~/components/room/Color.vue'
+import RoomInspo from '~/components/room/Inspo.vue'
+import RoomPaint from '~/components/room/Paint.vue'
+import RoomPictures from '~/components/room/Pictures.vue'
+import RoomMission from '~/components/room/Mission.vue'
+import RoomContact from '~/components/room/Contact.vue'
+
+const { lang, t, locale, setLang, initLang } = useLang()
+const { igURL, loadSite } = useSite()
+await callOnce('site', loadSite)
+const { wins, activeId, startOpen, open, close, focus, minimize, toggleTask } = useWindows()
+
+const rooms: Record<string, any> = {
+  shopping: RoomShopping, about: RoomAbout, lookbook: RoomLookbook, music: RoomMusic, gaming: RoomGaming,
+  green: RoomColor, pink: RoomColor, inspo: RoomInspo, paint: RoomPaint, pictures: RoomPictures,
+  mission: RoomMission, contact: RoomContact
+}
+const isOpen = (id: string) => wins.value.some(w => w.id === id)
+const icoOf = (id: string) => ROOMS.find(r => r.id === id)!.ico
+
+useHead({ htmlAttrs: { lang } })
+
+const palms = palm(90, 60, 1.3, '#0d1240') + palm(200, 100, 1, '#0d1240')
+const now = ref<Date | null>(null)
+const clock = computed(() =>
+  now.value ? now.value.toLocaleTimeString(locale.value, { hour: '2-digit', minute: '2-digit' }) : '')
+
+const fromHash = () => {
+  const id = location.hash.slice(1)
+  if (ROOMS.some(r => r.id === id)) open(id)
+}
+const onDocPointer = (e: PointerEvent) => {
+  if (!(e.target as HTMLElement).closest('#start,#startbtn')) startOpen.value = false
+}
+
+let timer: ReturnType<typeof setInterval>
+onMounted(() => {
+  initLang()
+  now.value = new Date()
+  timer = setInterval(() => (now.value = new Date()), 20000)
+  document.addEventListener('pointerdown', onDocPointer)
+  addEventListener('hashchange', fromHash)
+  const id = location.hash.slice(1)
+  if (ROOMS.some(r => r.id === id)) open(id)
+  else if (!matchMedia('(max-width:720px)').matches) open('shopping')
+})
+onBeforeUnmount(() => {
+  clearInterval(timer)
+  document.removeEventListener('pointerdown', onDocPointer)
+  removeEventListener('hashchange', fromHash)
+})
+</script>
+
+<template>
+  <div id="desktop" class="desktop-dark">
+    <div class="sun" aria-hidden="true"></div>
+    <div class="sea" aria-hidden="true"></div>
+    <svg class="palms" viewBox="0 0 300 260" aria-hidden="true" v-html="palms"></svg>
+    <header class="brand"><h1>Sondreniente</h1></header>
+    <nav class="icons" aria-label="Rooms">
+      <button v-for="r in ROOMS" :key="r.id" class="icon" @click="open(r.id)">
+        <img class="folder" :src="isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png'" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
+      </button>
+      <a class="icon" :href="igURL" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true">🏄‍♀️</span><span>{{ t('r_instagram') }}</span>
+      </a>
+    </nav>
+  </div>
+
+  <div id="wins">
+    <WindowFrame
+      v-for="w in wins" :key="w.id" :win="w" :ico="icoOf(w.id)" :active="activeId === w.id"
+      @focus="focus(w.id)" @close="close(w.id)" @minimize="minimize(w.id)"
+    >
+      <component :is="rooms[w.id]" v-bind="w.id === 'green' || w.id === 'pink' ? { room: w.id } : {}" />
+    </WindowFrame>
+  </div>
+
+  <div id="start" :hidden="!startOpen">
+    <NuxtLink to="/admin" class="startband" title="Admin">Sondreniente</NuxtLink>
+    <div class="startlist">
+      <button v-for="r in ROOMS" :key="r.id" @click="open(r.id)">
+        <span class="ico" aria-hidden="true">{{ r.ico }}</span><span>{{ t('r_' + r.id) }}</span>
+      </button>
+      <hr>
+      <a href="https://odwrotnie.com" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true">🧵</span><span>made with 💚 by <span class="flip">odwrotnie</span></span>
+      </a>
+      <a :href="igURL" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true">🏄‍♀️</span><span>{{ t('r_instagram') }}</span>
+      </a>
+    </div>
+  </div>
+
+  <footer id="taskbar">
+    <button
+      id="startbtn" class="startbtn bevel" :class="{ pressed: startOpen }" :aria-expanded="startOpen" aria-controls="start"
+      @click="startOpen = !startOpen"
+    >
+      <span class="logo" aria-hidden="true">
+        <i style="background:var(--turq)"></i><i style="background:var(--pink)"></i><i style="background:var(--ultra)"></i><i style="background:var(--green)"></i>
+      </span>Sondreniente
+    </button>
+    <div id="tasks">
+      <button
+        v-for="w in wins" :key="w.id" class="tbtn bevel" :class="{ pressed: activeId === w.id && !w.hidden }"
+        @click="toggleTask(w.id)"
+      >{{ icoOf(w.id) }} <span>{{ t('r_' + w.id) }}</span></button>
+    </div>
+    <div class="tray">
+      <div class="lang" role="group" aria-label="Language">
+        <button :aria-pressed="lang === 'pl'" @click="setLang('pl')">PL</button>
+        <button :aria-pressed="lang === 'en'" @click="setLang('en')">EN</button>
+      </div>
+      <span class="clock">{{ clock }}</span>
+    </div>
+  </footer>
+</template>

@@ -1,0 +1,189 @@
+<script setup lang="ts">
+import { COL, TINTS } from '~/data/site'
+import type { ProductRow, SiteData } from '~/data/site'
+
+useHead({ title: 'Admin · Sondreniente', meta: [{ name: 'robots', content: 'noindex' }], bodyAttrs: { class: 'admin' } })
+
+const PATTERNS = ['stripes', 'dots', 'waves', 'half']
+const colorKeys = Object.keys(COL)
+const errText = (e: any) => e?.data?.statusMessage || e?.statusMessage || 'Something went wrong'
+
+const state = ref<'loading' | 'out' | 'in'>('loading')
+const tab = ref<'products' | 'settings'>('products')
+const password = ref('')
+const loginError = ref('')
+
+type Row = ProductRow & { msg?: string; bad?: boolean }
+const rows = ref<Row[]>([])
+const blank = (): ProductRow => ({ id: '', name: '', price: 89, stock: null, c1: 'turq', c2: 'white', c3: 'sky', pattern: 'stripes', image: null })
+const fresh = ref<ProductRow>(blank())
+const freshMsg = ref('')
+
+const form = reactive({ email: '', instagram: '', phone: '', spotify: '', circumference: 57, years: '' })
+const settingsMsg = ref('')
+const settingsBad = ref(false)
+
+async function load() {
+  const d = await $fetch<SiteData>('/api/site')
+  rows.value = d.products.map(p => ({ ...p }))
+  Object.assign(form, { ...d.config, years: d.config.lookbookYears.join(', ') })
+}
+async function enter() {
+  try { await $fetch('/api/admin/me'); await load(); state.value = 'in' } catch (e) { state.value = 'out' }
+}
+onMounted(enter)
+
+async function login() {
+  loginError.value = ''
+  try {
+    await $fetch('/api/admin/login', { method: 'POST', body: { password: password.value } })
+    password.value = ''
+    await enter()
+  } catch (e) { loginError.value = errText(e) }
+}
+async function logout() {
+  await $fetch('/api/admin/logout', { method: 'POST' })
+  state.value = 'out'
+}
+
+const body = (p: ProductRow) => ({ name: p.name, price: p.price, stock: p.stock === null || (p.stock as any) === '' ? null : p.stock, c1: p.c1, c2: p.c2, c3: p.c3, pattern: p.pattern, image: p.image || null })
+
+/* shrink in the browser first: phones and cameras produce huge files */
+async function shrink(file: File): Promise<Blob> {
+  const bmp = await createImageBitmap(file)
+  const scale = Math.min(1, 1200 / bmp.width)
+  const c = document.createElement('canvas')
+  c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale)
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  return await new Promise((ok, no) => c.toBlob(b => (b ? ok(b) : no(new Error('Could not read that image'))), 'image/webp', 0.85))
+}
+async function pickPhoto(e: Event, target: { image: string | null }, setMsg: (m: string, bad?: boolean) => void) {
+  const input = e.target as HTMLInputElement
+  const file = input.files?.[0]; input.value = ''
+  if (!file) return
+  setMsg('Uploading…')
+  try {
+    const fd = new FormData(); fd.append('file', await shrink(file), 'photo.webp')
+    const { url } = await $fetch<{ url: string }>('/api/admin/upload', { method: 'POST', body: fd })
+    target.image = url
+    setMsg('Photo ready: press Save to keep it')
+  } catch (err) { setMsg(errText(err), true) }
+}
+
+async function saveRow(r: Row) {
+  r.msg = ''; r.bad = false
+  try { await $fetch(`/api/admin/products/${r.id}`, { method: 'PUT', body: body(r) }); r.msg = 'Saved' }
+  catch (e) { r.msg = errText(e); r.bad = true }
+}
+async function removeRow(r: Row) {
+  if (!confirm(`Delete "${r.name}"?`)) return
+  try { await $fetch(`/api/admin/products/${r.id}`, { method: 'DELETE' }); rows.value = rows.value.filter(x => x.id !== r.id) }
+  catch (e) { r.msg = errText(e); r.bad = true }
+}
+async function addRow() {
+  freshMsg.value = ''
+  try {
+    await $fetch('/api/admin/products', { method: 'POST', body: body(fresh.value) })
+    fresh.value = blank(); await load(); freshMsg.value = 'Added'
+  } catch (e) { freshMsg.value = errText(e) }
+}
+async function saveSettings() {
+  settingsMsg.value = ''; settingsBad.value = false
+  const lookbookYears = form.years.split(/[\s,]+/).filter(Boolean).map(Number)
+  try {
+    await $fetch('/api/admin/settings', { method: 'PUT', body: { ...form, lookbookYears } })
+    settingsMsg.value = 'Saved'
+  } catch (e) { settingsMsg.value = errText(e); settingsBad.value = true }
+}
+</script>
+
+<template>
+  <main class="adm">
+    <section class="win">
+      <div class="wtb">
+        <span>🧢</span><span class="tt">Sondreniente · admin</span>
+        <NuxtLink to="/">← site</NuxtLink>
+        <button v-if="state === 'in'" class="bevel" style="width:auto;padding:0 8px" @click="logout">Log out</button>
+      </div>
+      <div class="wb">
+        <p v-if="state === 'loading'">Loading…</p>
+
+        <form v-else-if="state === 'out'" style="max-width:340px" @submit.prevent="login">
+          <h2 class="h">Log in</h2>
+          <label for="pw">Password</label>
+          <input id="pw" v-model="password" type="password" autocomplete="current-password" autofocus>
+          <p v-if="loginError" class="err">{{ loginError }}</p>
+          <p><button class="btn pri" type="submit">Log in</button></p>
+        </form>
+
+        <template v-else>
+          <div class="tabs" role="tablist">
+            <button class="tab" role="tab" :aria-selected="tab === 'products'" @click="tab = 'products'">Products</button>
+            <button class="tab" role="tab" :aria-selected="tab === 'settings'" @click="tab = 'settings'">Site settings</button>
+          </div>
+
+          <div v-if="tab === 'products'">
+            <p class="note">Leave <b>stock</b> empty for hats that are always available (sewn after the order). A number puts the hat in “Small batch”.</p>
+            <div v-for="(r, i) in rows" :key="r.id" class="prow">
+              <div>
+                <div class="tile" :style="{ background: TINTS[i % 4] }"><img v-if="r.image" :src="r.image" alt=""><span v-else style="display:contents" v-html="hat(COL[r.c1], COL[r.c2], r.pattern, COL[r.c3])"></span></div>
+                <label class="btn photo">Photo<input type="file" accept="image/*" hidden @change="pickPhoto($event, r, (m, bad) => { r.msg = m; r.bad = !!bad })"></label>
+                <button v-if="r.image" class="btn" @click="r.image = null">No photo</button>
+              </div>
+              <div>
+                <div class="fields">
+                  <div class="wide"><label>Name</label><input v-model="r.name" type="text" maxlength="60"></div>
+                  <div><label>Price (PLN)</label><input v-model.number="r.price" type="number" min="0"></div>
+                  <div><label>Stock</label><input v-model.number="r.stock" type="number" min="0" placeholder="always"></div>
+                  <div><label>Hat color</label><select v-model="r.c1"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                  <div><label>Brim color</label><select v-model="r.c2"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                  <div><label>Pattern</label><select v-model="r.pattern"><option v-for="k in PATTERNS" :key="k">{{ k }}</option></select></div>
+                  <div><label>Pattern color</label><select v-model="r.c3"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                </div>
+                <div class="acts">
+                  <button class="btn pri" @click="saveRow(r)">Save</button>
+                  <button class="btn danger" @click="removeRow(r)">Delete</button>
+                  <span :class="r.bad ? 'err' : 'ok'">{{ r.msg }}</span>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="h" style="font-size:19px;margin-top:18px">Add a hat</h3>
+            <div class="prow" style="border:0">
+              <div>
+                <div class="tile" :style="{ background: TINTS[0] }"><img v-if="fresh.image" :src="fresh.image" alt=""><span v-else style="display:contents" v-html="hat(COL[fresh.c1], COL[fresh.c2], fresh.pattern, COL[fresh.c3])"></span></div>
+                <label class="btn photo">Photo<input type="file" accept="image/*" hidden @change="pickPhoto($event, fresh, (m) => { freshMsg = m })"></label>
+                <button v-if="fresh.image" class="btn" @click="fresh.image = null">No photo</button>
+              </div>
+              <div>
+                <div class="fields">
+                  <div class="wide"><label>Name</label><input v-model="fresh.name" type="text" maxlength="60"></div>
+                  <div><label>Price (PLN)</label><input v-model.number="fresh.price" type="number" min="0"></div>
+                  <div><label>Stock</label><input v-model.number="fresh.stock" type="number" min="0" placeholder="always"></div>
+                  <div><label>Hat color</label><select v-model="fresh.c1"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                  <div><label>Brim color</label><select v-model="fresh.c2"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                  <div><label>Pattern</label><select v-model="fresh.pattern"><option v-for="k in PATTERNS" :key="k">{{ k }}</option></select></div>
+                  <div><label>Pattern color</label><select v-model="fresh.c3"><option v-for="k in colorKeys" :key="k" :value="k">{{ k }}</option></select></div>
+                </div>
+                <div class="acts">
+                  <button class="btn pri" @click="addRow">Add</button>
+                  <span :class="/^(Added|Uploading|Photo ready)/.test(freshMsg) ? 'ok' : 'err'">{{ freshMsg }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form v-else style="max-width:520px" @submit.prevent="saveSettings">
+            <label for="s-email">Email</label><input id="s-email" v-model="form.email" type="email">
+            <label for="s-ig">Instagram (without @)</label><input id="s-ig" v-model="form.instagram" type="text">
+            <label for="s-ph">Phone (optional)</label><input id="s-ph" v-model="form.phone" type="text">
+            <label for="s-sp">Spotify playlist link (optional)</label><input id="s-sp" v-model="form.spotify" type="text" placeholder="https://open.spotify.com/…">
+            <label for="s-ci">Hat circumference (cm)</label><input id="s-ci" v-model.number="form.circumference" type="number" min="30" max="90">
+            <label for="s-ye">Lookbook years (comma separated)</label><input id="s-ye" v-model="form.years" type="text">
+            <p class="acts"><button class="btn pri" type="submit">Save</button><span :class="settingsBad ? 'err' : 'ok'">{{ settingsMsg }}</span></p>
+          </form>
+        </template>
+      </div>
+    </section>
+  </main>
+</template>

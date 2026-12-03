@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sondreniente</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=Pixelify+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout idea: a retro desktop, one window per room, Miami-sunset wallpaper, palette-only colors */
+  --sky:#8fd9f5; --turq:#19c9c0; --blue:#2f6fe0; --ultra:#1b2bb8; --white:#ffffff;
+  --pink:#ff77c0; --green:#3dd68c; --gray:#c9d0dc; --violet:#8b5cf6;
+  --ink:#0d1240; --face:#dfe5f0; --edge:#55608a; --tb:40px;
+  --display:'Pixelify Sans','Courier New',monospace;
+  --body:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 var(--body);color:var(--ink);background:var(--ultra);overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px dashed var(--ultra);outline-offset:2px}
+.desktop-dark :focus-visible{outline-color:#fff}
+
+/* bevel primitives */
+.bevel,.btn,.tab{background:var(--face);border:2px solid;border-color:#fff var(--edge) var(--edge) #fff;box-shadow:1px 1px 0 var(--ink)}
+.btn,.tab{cursor:pointer;padding:5px 12px;font-weight:600;line-height:1.3}
+.btn:active,.tab[aria-selected="true"],.pressed{border-color:var(--edge) #fff #fff var(--edge);box-shadow:none}
+.btn.pri{background:var(--turq)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.tab[aria-selected="true"]{background:var(--ultra);color:#fff}
+
+/* desktop */
+#desktop{position:fixed;inset:0 0 var(--tb) 0;overflow:hidden;
+  background:linear-gradient(180deg,#1b2bb8 0%,#4b3fe0 20%,#8b5cf6 40%,#ff77c0 62%,#ffc4e6 72%,#8fd9f5 78%)}
+.sun{position:absolute;right:16%;bottom:calc(24% - 70px);width:clamp(170px,28vw,320px);aspect-ratio:1;border-radius:50%;
+  background:linear-gradient(180deg,#fff 0%,#ffd6ee 45%,#ff77c0 100%);
+  -webkit-mask-image:linear-gradient(#000 0 50%,transparent 50%),repeating-linear-gradient(#000 0 7px,transparent 7px 11px);
+  mask-image:linear-gradient(#000 0 50%,transparent 50%),repeating-linear-gradient(#000 0 7px,transparent 7px 11px)}
+.sea{position:absolute;left:0;right:0;bottom:0;height:24%;background:linear-gradient(180deg,var(--turq),var(--blue) 55%,var(--ultra))}
+.sea::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 8px,rgba(255,255,255,.28) 8px 10px)}
+.palms{position:absolute;right:2%;bottom:calc(24% - 10px);width:min(300px,42vw);height:auto}
+.brand{position:absolute;right:28px;top:18px;text-align:right;pointer-events:none}
+.brand h1{margin:0;font:600 clamp(30px,5vw,54px)/1 var(--display);color:#fff;letter-spacing:.02em;text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ultra)}
+.brand p{margin:10px 0 0;font:600 12px var(--mono);color:#fff;letter-spacing:.08em;text-shadow:1px 1px 0 var(--ultra)}
+.icons{position:absolute;left:10px;top:10px;bottom:10px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,88px);grid-auto-columns:104px;gap:2px;align-content:start;z-index:1}
+.icon{background:none;border:0;padding:6px 2px;color:#fff;text-align:center;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px/1.2 var(--body);text-shadow:0 1px 0 var(--ink),0 0 6px rgba(13,18,64,.7);height:88px;overflow:hidden}
+.icon .ico{font-size:34px;line-height:1.1}
+.icon:hover{background:rgba(27,43,184,.5)}
+.icon:focus-visible{outline:2px dashed #fff}
+
+/* taskbar */
+#taskbar{position:fixed;left:0;right:0;bottom:0;height:var(--tb);z-index:1000;display:flex;gap:6px;padding:4px;background:var(--face);border-top:2px solid #fff;box-shadow:0 -1px 0 var(--edge)}
+.startbtn{display:flex;align-items:center;gap:8px;padding:0 12px;font:600 15px var(--display);cursor:pointer}
+.logo{display:grid;grid-template-columns:repeat(2,8px);gap:1px}
+.logo i{width:8px;height:8px;display:block}
+#tasks{flex:1;display:flex;gap:4px;min-width:0}
+.tbtn{flex:0 1 170px;min-width:40px;padding:0 8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left;cursor:pointer;font-size:13px}
+.tray{display:flex;align-items:center;gap:6px;padding:0 8px;border:2px solid;border-color:var(--edge) #fff #fff var(--edge);font:600 12px var(--mono)}
+.lang{display:flex;gap:2px}
+.lang button{border:0;background:none;padding:2px 5px;cursor:pointer;font:600 12px var(--mono)}
+.lang button[aria-pressed="true"]{background:var(--ultra);color:#fff}
+
+#start{position:fixed;left:4px;bottom:var(--tb);width:270px;max-height:calc(100% - 56px);overflow:auto;z-index:1100;display:flex;border:2px solid;border-color:#fff var(--edge) var(--edge) #fff;background:var(--face);box-shadow:3px 3px 0 rgba(13,18,64,.45)}
+#start[hidden]{display:none}
+.startband{width:30px;background:linear-gradient(0deg,var(--ultra),var(--turq));color:#fff;font:600 20px var(--display);writing-mode:vertical-rl;transform:rotate(180deg);padding:8px 4px;text-align:left;flex:none}
+.startlist{flex:1;display:flex;flex-direction:column;padding:2px}
+.startlist button,.startlist a{display:flex;gap:10px;align-items:center;background:none;border:0;padding:6px 8px;text-align:left;cursor:pointer;color:var(--ink);text-decoration:none;font-size:14px}
+.startlist button:hover,.startlist a:hover{background:var(--ultra);color:#fff}
+.startlist .ico{width:24px;text-align:center;font-size:18px}
+.startlist hr{border:0;border-top:1px solid var(--edge);border-bottom:1px solid #fff;margin:3px 0}
+
+/* windows */
+#wins{position:fixed;inset:0 0 var(--tb) 0;pointer-events:none;z-index:10}
+.win{position:absolute;pointer-events:auto;display:flex;flex-direction:column;background:var(--face);border:2px solid;border-color:#fff var(--edge) var(--edge) #fff;box-shadow:4px 4px 0 rgba(13,18,64,.45)}
+.win[hidden]{display:none}
+.wtb{display:flex;align-items:center;gap:8px;padding:3px 4px 3px 8px;background:linear-gradient(90deg,var(--ultra),var(--blue) 55%,var(--turq));color:#fff;font:600 15px var(--display);cursor:grab;user-select:none;touch-action:none}
+.win:not(.active) .wtb{background:linear-gradient(90deg,#6b7694,#a3adc6)}
+.wtb .tt{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wtb button{width:22px;height:20px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:600 13px/1 var(--mono)}
+.wb{flex:1;overflow:auto;margin:3px;background:#fff;border:2px solid;border-color:var(--edge) #fff #fff var(--edge);padding:16px}
+.wb>*:first-child{margin-top:0}
+
+/* content */
+.h{margin:0 0 6px;font:600 24px/1.15 var(--display);color:var(--ultra)}
+.lead{margin:0 0 10px;max-width:60ch}
+.note{margin:0 0 12px;padding:8px 10px;background:#e6f7fd;border-left:4px solid var(--turq);max-width:60ch;font-size:14px}
+.tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{display:flex;flex-direction:column;border:2px solid var(--ink);background:#fff;min-width:0}
+.tile{aspect-ratio:4/3;display:grid;place-items:center}
+.tile svg{width:72%;height:auto}
+.cb{display:flex;flex-direction:column;gap:6px;padding:10px;border-top:2px solid var(--ink);flex:1}
+.cb h3{margin:0;font:600 17px/1.2 var(--display)}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;justify-content:space-between}
+.cb .btn{margin-top:auto}
+.badge{font:600 11px var(--mono);padding:2px 6px;background:var(--ink);color:#fff}
+.badge.alt{background:var(--turq);color:var(--ink)}
+.swatches{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.sw{display:flex;align-items:center;gap:8px;padding:6px 10px 6px 6px;background:#fff;border:2px solid var(--ink);cursor:pointer;font-weight:600}
+.sw i{width:22px;height:22px;border:2px solid var(--ink);display:block}
+.sw[aria-pressed="true"]{background:var(--ink);color:#fff}
+label{display:block;margin:10px 0 4px;font-weight:600}
+textarea{width:100%;padding:8px;border:2px solid var(--ink);background:#fff;resize:vertical}
+.lines{list-style:none;margin:0 0 8px;padding:0}
+.lines li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px dashed var(--edge)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:10px 0}
+.kv dt{font:600 12px var(--mono);color:var(--edge);padding-top:3px}
+.kv dd{margin:0}
+a{color:var(--ultra);font-weight:600}
+.banner{margin:0 0 12px;border:2px solid var(--ink);height:150px;overflow:hidden}
+.banner svg{display:block;width:100%;height:100%}
+.fig{margin:0;border:2px solid var(--ink);display:flex;flex-direction:column}
+.fig figcaption{padding:5px 8px;font:600 11px var(--mono);border-top:2px solid var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.chip{padding:6px 12px;border:2px solid var(--ink);font:600 15px var(--display);background:#fff}
+.pal{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin:8px 0 16px}
+.pal div{border:2px solid var(--ink);padding:26px 8px 6px;font:600 12px var(--mono)}
+.stickers{font-size:34px;line-height:1.4;letter-spacing:.2em;word-break:break-all}
+.m{display:grid;gap:10px;margin:14px 0}
+.m div{border:2px solid var(--ink);padding:10px 14px}
+.m b{display:block;font:600 18px var(--display);color:var(--ultra)}
+.player{display:flex;gap:14px;align-items:center;padding:12px;border:2px solid var(--ink);background:linear-gradient(90deg,#e6f7fd,#ffe6f4);margin:10px 0}
+.eq{display:flex;align-items:flex-end;gap:3px;height:34px}
+.eq i{width:6px;height:6px;background:var(--ultra);display:block}
+.eq.on i{animation:eq .7s infinite alternate ease-in-out}
+.eq.on i:nth-child(2){animation-delay:-.2s;background:var(--pink)}.eq.on i:nth-child(3){animation-delay:-.45s;background:var(--turq)}
+.eq.on i:nth-child(4){animation-delay:-.1s;background:var(--violet)}.eq.on i:nth-child(5){animation-delay:-.35s}
+@keyframes eq{from{height:5px}to{height:34px}}
+.tracks{list-style:none;margin:8px 0 0;padding:0}
+.tracks li{padding:8px 0;border-bottom:1px dashed var(--edge)}
+.hud{display:flex;gap:16px;font:600 13px var(--mono);margin:8px 0}
+canvas{display:block;width:100%;height:auto;border:2px solid var(--ink);touch-action:none;background:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.dot{width:26px;height:26px;border:2px solid var(--ink);padding:0;cursor:pointer}
+.dot[aria-pressed="true"]{outline:3px solid var(--ink);outline-offset:1px}
+.slide{border:2px solid var(--ink);aspect-ratio:5/3;overflow:hidden}
+.slide svg{width:100%;height:100%;display:block}
+.badge-call{display:inline-block;padding:6px 10px;border:2px solid var(--ink);background:#e3fbf8;font-weight:600}
+.badge-call.even{background:#ffe6f4}
+
+@media (max-width:720px){
+  .brand{left:14px;right:14px;top:12px;text-align:left}
+  .brand p{margin-top:6px}
+  .icons{left:8px;right:8px;top:92px;grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:88px;overflow:auto}
+  .win{left:0!important;top:0!important;width:100%!important;height:100%!important}
+  .tbtn{flex:0 1 90px}
+  .tray .clock{display:none}
+  .wb{padding:12px}
+}
+@media (prefers-reduced-motion:reduce){.eq.on i{animation:none;height:18px}}
+</style>
+</head>
+<body>
+
+<div id="desktop" class="desktop-dark">
+  <div class="sun" aria-hidden="true"></div>
+  <div class="sea" aria-hidden="true"></div>
+  <svg class="palms" id="palms" viewBox="0 0 300 260" aria-hidden="true"></svg>
+  <header class="brand"><h1>Sondreniente</h1><p data-i="brand_tag"></p></header>
+  <nav class="icons" id="icons" aria-label="Rooms"></nav>
+</div>
+<div id="wins"></div>
+<div id="start" hidden></div>
+<footer id="taskbar">
+  <button class="startbtn bevel" id="startbtn" aria-expanded="false" aria-controls="start">
+    <span class="logo" aria-hidden="true"><i style="background:var(--turq)"></i><i style="background:var(--pink)"></i><i style="background:var(--ultra)"></i><i style="background:var(--green)"></i></span>Sondreniente
+  </button>
+  <div id="tasks"></div>
+  <div class="tray">
+    <div class="lang" role="group" aria-label="Language"><button data-lang="pl" aria-pressed="true">PL</button><button data-lang="en" aria-pressed="false">EN</button></div>
+    <span class="clock" id="clock"></span>
+  </div>
+</footer>
+
+<script>
+/* ===== Edit these before going live ===== */
+const CONFIG = {
+  email: 'sondreniente@example.com',   // placeholder: put the real address here
+  instagram: 'sondreniente',           // placeholder: Instagram handle without @
+  phone: '',                           // optional, e.g. '+48 600 000 000'; hidden when empty
+  spotify: '',                         // optional: link to a Spotify playlist
+  circumference: 57,                   // cm
+  lookbookYears: [2023, 2024, 2025]
+};
+/* sample products: replace names, prices and stock */
+const COL = {sky:'#8fd9f5',turq:'#19c9c0',blue:'#2f6fe0',ultra:'#1b2bb8',white:'#ffffff',pink:'#ff77c0',green:'#3dd68c',gray:'#c9d0dc',violet:'#8b5cf6'};
+const TINTS = ['#e6f7fd','#e3fbf8','#ffe6f4','#efe9ff'];
+const PRODUCTS = [
+  {id:'dolphin', name:'Dolphin',      price:89,  c:[COL.turq,COL.white,'stripes',COL.sky]},
+  {id:'ultra',   name:'Ultramarine',  price:99,  c:[COL.ultra,COL.sky,'waves',COL.white]},
+  {id:'palm',    name:'Palm Beach',   price:89,  c:[COL.green,COL.white,'dots',COL.turq]},
+  {id:'bubble',  name:'Bubblegum',    price:89,  c:[COL.pink,COL.white,'stripes',COL.violet]},
+  {id:'lilac',   name:'Lilac Pool',   price:99,  c:[COL.violet,COL.sky,'half',COL.white]},
+  {id:'silver',  name:'Silver Fish',  price:89,  c:[COL.gray,COL.turq,'waves',COL.blue]},
+  {id:'disco',   name:'Disco 85',     price:119, stock:4, c:[COL.blue,COL.pink,'dots',COL.white]},
+  {id:'sunset',  name:'Sunset Strip', price:119, stock:2, c:[COL.pink,COL.violet,'half',COL.sky]},
+  {id:'lagoon',  name:'Blue Lagoon',  price:109, stock:5, c:[COL.sky,COL.ultra,'stripes',COL.white]}
+];
+PRODUCTS.forEach((p,i)=>p.bg=TINTS[i%4]);
+
+/* ===== Text ===== */
+const T = {
+pl:{
+brand_tag:'czapki handmade · obwód 57 cm',
+r_shopping:'the shopping room', r_about:'the o mnie room', r_lookbook:'the lookbook room', r_music:'the music room', r_gaming:'the gaming room',
+r_green:'the green room', r_pink:'the pink room', r_inspo:'the inspo room', r_paint:'the paint room', r_pictures:'the obrazki do oglądania room',
+r_mission:'the mission sondreniente room', r_contact:'the kontakt room', r_instagram:'instagram',
+close:'Zamknij', minimize:'Zwiń',
+shop_h:'Czapki', shop_intro:'Czapki szyte ręcznie. Obwód każdej to 57 cm.',
+shop_size:'Potrzebujesz innego obwodu? Napisz maila albo wiadomość na Instagramie.',
+tab_always:'Zawsze dostępne', tab_small:'Mała seria', tab_custom:'Własne kolory', tab_order:'Zamówienie',
+always_blurb:'Te wzory są w sklepie cały czas. Jeśli kupisz czapkę, której akurat nie mam na stanie, siadam i szyję ją dla Ciebie.',
+small_blurb:'Czapki uszyte wcześniej, w małych ilościach. Kiedy się skończą, ich już nie ma.',
+made_after:'szyję po zakupie', left_n:'zostało {n} szt.', add:'Dodaj',
+custom_h:'Własne kolory', custom_intro:'Wybierz kolory z palety, a potem wyślij mi wiadomość z zakładki Zamówienie. Uszyję czapkę po Twojemu.',
+custom_hint:'Wybrane kolory trafią do wiadomości.',
+order_h:'Zamówienie', order_empty:'Nic tu jeszcze nie ma. Dodaj czapkę ze sklepu albo wybierz własne kolory.',
+order_how:'Skopiuj wiadomość i wyślij ją mailem albo na Instagramie. Odpiszę i potwierdzę zamówienie.',
+notes_label:'Uwagi (opcjonalnie)', notes_ph:'np. inny obwód, termin, wzór',
+msg_label:'Twoja wiadomość', copy_msg:'Skopiuj wiadomość', copied:'Skopiowano', copy_fail:'Zaznacz i skopiuj ręcznie',
+mail_open:'Otwórz w programie pocztowym', total:'Suma', remove:'Usuń', email_l:'Mail', ig_l:'Instagram',
+msg_hi:'Cześć! Chcę zamówić:', msg_custom:'Cześć! Chcę czapkę na zamówienie.', msg_size:'Obwód: {c} cm.', msg_colors:'Kolory: {c}', msg_notes:'Uwagi: {n}',
+about_h:'O mnie', about_1:'Sondreniente to czapki szyte ręcznie, jedna po drugiej. Mam wzory, które są dostępne cały czas, i serie, które uszyłam w mniejszych ilościach.',
+about_2:'Kiedy ktoś kupi wzór, którego nie mam fizycznie, siadam i go szyję.', about_3:'Ta strona jest zrobiona jak dom z pokojami. Zajrzyj do każdego.',
+f_circ:'obwód', f_circ_v:'57 cm, każda czapka', f_hand:'wykonanie', f_hand_v:'ręcznie', f_pal:'paleta', f_pal_v:'błękit, turkus, niebieski, ultramaryna, biały, róż, zieleń, szary, fiolet', f_mood:'klimat', f_mood_v:'Jan Hammer, Crockett’s Theme',
+lb_intro:'Lookbooki z poprzednich lat.',
+music_intro:'Muzyka do szycia i do oglądania strony.', fm_h:'Sondreniente FM', fm_note:'Krótka pętla grana w przeglądarce, w klimacie Miami z lat 80.',
+play:'Odtwórz', stop:'Zatrzymaj', tracks_h:'Do posłuchania na Spotify', playlist:'Otwórz playlistę',
+game_intro:'Łap spadające rzeczy czapką. Strzałki, A i D albo przeciągnięcie palcem.', score:'Wynik', lives:'Życia', best:'Rekord', start_game:'Start', again:'Jeszcze raz', game_over:'Koniec gry',
+green_intro:'Zielony widok i zielone czapki.', pink_intro:'Różowy widok i różowe czapki.',
+inspo_intro:'Tablica z rzeczami, które pasują do Sondreniente.', palette_h:'Paleta', vibe_h:'Klimat',
+v1:'Jan Hammer, Crockett’s Theme', v2:'styl', v3:'pierwsza klasa', v4:'spójność',
+paint_intro:'Narysuj coś. Żeby zachować rysunek, zrób zrzut ekranu.', eraser:'Gumka', clear:'Wyczyść', size:'Grubość',
+pics_intro:'Obrazki do oglądania. Klikaj dalej.', prev:'Wstecz', next:'Dalej',
+p0:'zachód nad morzem', p1:'basen', p2:'palmy', p3:'fale', p4:'siatka', p5:'neon',
+mission_h:'Misja', m_lead:'Czapki ze stylem, zrobione pierwszą klasą, spójne od koloru do koloru.',
+m1_h:'Styl', m1:'Paleta zostaje ta sama: błękit, turkus, niebieski, ultramaryna, biały, róż, zieleń, szary i fiolet.',
+m2_h:'Pierwsza klasa', m2:'Szyte ręcznie, jedna po drugiej, nie z taśmy.',
+m3_h:'Spójność', m3:'Każda czapka ma obwód 57 cm, a wszystkie wzory pasują do siebie kolorami.',
+m_vibe:'Klimat: Crockett’s Theme Jana Hammera.',
+contact_h:'Kontakt', contact_intro:'Napisz maila albo wiadomość na Instagramie. Zamówienia na własne kolory też tędy.',
+phone_l:'Telefon', copy_email:'Skopiuj adres', calls_rule:'Proszę nie dzwonić w dni parzyste.',
+today_odd:'Dziś jest {d}, dzień nieparzysty: można dzwonić.', today_even:'Dziś jest {d}, dzień parzysty: proszę napisać zamiast dzwonić.',
+c_sky:'błękit', c_turq:'turkus', c_blue:'niebieski', c_ultra:'ultramaryna', c_white:'biały', c_pink:'różowy', c_green:'zielony', c_gray:'szary', c_violet:'fioletowy'
+},
+en:{
+brand_tag:'handmade hats · 57 cm around',
+r_shopping:'the shopping room', r_about:'the about me room', r_lookbook:'the lookbook room', r_music:'the music room', r_gaming:'the gaming room',
+r_green:'the green room', r_pink:'the pink room', r_inspo:'the inspo room', r_paint:'the paint room', r_pictures:'the pictures to look at room',
+r_mission:'the mission sondreniente room', r_contact:'the contact room', r_instagram:'instagram',
+close:'Close', minimize:'Minimize',
+shop_h:'Hats', shop_intro:'Handmade hats. Every hat is 57 cm around.',
+shop_size:'Need a different size? Send an email or a message on Instagram.',
+tab_always:'Always available', tab_small:'Small batch', tab_custom:'Your colors', tab_order:'Order',
+always_blurb:'These designs are always in the shop. If you buy a hat I don’t have in stock, I sit down and sew it for you.',
+small_blurb:'Hats I sewed earlier, in small numbers. When they are gone, they are gone.',
+made_after:'sewn after you order', left_n:'{n} left', add:'Add',
+custom_h:'Your colors', custom_intro:'Pick colors from the palette, then send me a message from the Order tab. I will sew a hat your way.',
+custom_hint:'Selected colors go into your message.',
+order_h:'Order', order_empty:'Nothing here yet. Add a hat from the shop or pick your own colors.',
+order_how:'Copy the message and send it by email or on Instagram. I will reply and confirm the order.',
+notes_label:'Notes (optional)', notes_ph:'e.g. a different size, a deadline, a design',
+msg_label:'Your message', copy_msg:'Copy message', copied:'Copied', copy_fail:'Select and copy by hand',
+mail_open:'Open in your mail app', total:'Total', remove:'Remove', email_l:'Email', ig_l:'Instagram',
+msg_hi:'Hi! I would like to order:', msg_custom:'Hi! I would like a made-to-order hat.', msg_size:'Size: {c} cm around.', msg_colors:'Colors: {c}', msg_notes:'Notes: {n}',
+about_h:'About me', about_1:'Sondreniente is handmade hats, sewn one at a time. Some designs are always available, and some I sewed in smaller batches.',
+about_2:'When someone buys a design I don’t physically have, I sit down and sew it.', about_3:'This site is built like a house with rooms. Look into every one.',
+f_circ:'size', f_circ_v:'57 cm around, every hat', f_hand:'made', f_hand_v:'by hand', f_pal:'palette', f_pal_v:'sky blue, turquoise, blue, ultramarine, white, pink, green, gray, violet', f_mood:'mood', f_mood_v:'Jan Hammer, Crockett’s Theme',
+lb_intro:'Lookbooks from past years.',
+music_intro:'Music for sewing and for browsing.', fm_h:'Sondreniente FM', fm_note:'A short loop played in your browser, with an 80s Miami feel.',
+play:'Play', stop:'Stop', tracks_h:'To play on Spotify', playlist:'Open the playlist',
+game_intro:'Catch the falling things with your hat. Arrow keys, A and D, or drag with your finger.', score:'Score', lives:'Lives', best:'Best', start_game:'Start', again:'Play again', game_over:'Game over',
+green_intro:'A green view and green hats.', pink_intro:'A pink view and pink hats.',
+inspo_intro:'A board of things that fit Sondreniente.', palette_h:'Palette', vibe_h:'Mood',
+v1:'Jan Hammer, Crockett’s Theme', v2:'style', v3:'first class', v4:'consistency',
+paint_intro:'Draw something. To keep your drawing, take a screenshot.', eraser:'Eraser', clear:'Clear', size:'Size',
+pics_intro:'Pictures to look at. Keep clicking.', prev:'Back', next:'Next',
+p0:'sunset at sea', p1:'pool', p2:'palms', p3:'waves', p4:'grid', p5:'neon',
+mission_h:'Mission', m_lead:'Hats with style, made first class, consistent from color to color.',
+m1_h:'Style', m1:'The palette stays the same: sky blue, turquoise, blue, ultramarine, white, pink, green, gray and violet.',
+m2_h:'First class', m2:'Sewn by hand, one at a time, not off a conveyor belt.',
+m3_h:'Consistency', m3:'Every hat is 57 cm around, and all designs match each other in color.',
+m_vibe:'Mood: Crockett’s Theme by Jan Hammer.',
+contact_h:'Contact', contact_intro:'Send an email or a message on Instagram. Custom color orders come this way too.',
+phone_l:'Phone', copy_email:'Copy address', calls_rule:'Please don’t call on even days.',
+today_odd:'Today is {d}, an odd day: calls are fine.', today_even:'Today is {d}, an even day: please write instead of calling.',
+c_sky:'sky blue', c_turq:'turquoise', c_blue:'blue', c_ultra:'ultramarine', c_white:'white', c_pink:'pink', c_green:'green', c_gray:'gray', c_violet:'violet'
+}};
+let lang='pl';
+try{const s=localStorage.getItem('sond-lang');lang=s||(/^pl/i.test(navigator.language||'pl')?'pl':'en')}catch(e){}
+const t=(k,v)=>{let s=(T[lang][k]??T.pl[k]??k);if(v)for(const x in v)s=s.replace('{'+x+'}',v[x]);return s};
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const money=n=>lang==='pl'?n+' zł':n+' PLN';
+const renderers={};
+
+/* ===== Drawing helpers ===== */
+let uid=0;
+const PATS=['stripes','dots','waves','half'];
+function hat(c1,c2,pat,c3){
+  const id='h'+(uid++), crown='M32 64C30 30 46 16 60 16C74 16 90 30 88 64Z';
+  let p='';
+  if(pat==='stripes')p=[28,38,48,58].map(y=>`<rect x="20" y="${y}" width="80" height="5" fill="${c3}"/>`).join('');
+  if(pat==='dots')p=[[44,30],[60,25],[76,30],[38,46],[54,41],[70,41],[84,46],[46,58],[62,55],[78,58]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.4" fill="${c3}"/>`).join('');
+  if(pat==='waves')p=[32,45,58].map(y=>`<path d="M20 ${y}q10 -8 20 0t20 0t20 0t20 0" fill="none" stroke="${c3}" stroke-width="3.5"/>`).join('');
+  if(pat==='half')p=`<rect x="20" y="10" width="40" height="60" fill="${c3}"/>`;
+  return `<svg viewBox="0 0 120 90" role="img" aria-label="hat"><defs><clipPath id="${id}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${c1}"/><g clip-path="url(#${id})">${p}</g><path d="${crown}" fill="none" stroke="#0d1240" stroke-width="2.5"/><path d="M10 67C30 78 90 78 110 67C110 58 96 58 88 62L32 62C24 58 10 58 10 67Z" fill="${c2}" stroke="#0d1240" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+const palm=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" stroke="${c}" fill="none" stroke-linecap="round" stroke-width="5"><path d="M0 0Q5 45 -2 90"/>${['M0 0Q-22 -26 -46 -10','M0 0Q-14 -34 -34 -34','M0 0Q0 -40 18 -38','M0 0Q22 -30 44 -12','M0 0Q26 -6 42 16','M0 0Q-26 -4 -42 16'].map(d=>`<path d="${d}"/>`).join('')}</g>`;
+function scene(k,slice){
+  const id='g'+(uid++), C=COL;
+  const grad=s=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${s.map(([o,c])=>`<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="400" height="240" fill="url(#${id})"/>`;
+  const wave=(y,a,l,c)=>{let p=`M0 ${y}`;for(let x=0;x<400;x+=l)p+=` q${l/4} ${-a} ${l/2} 0 t${l/2} 0`;return `<path d="${p}V240H0Z" fill="${c}"/>`};
+  const circ=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
+  let d='';
+  if(k==='sunset')d=grad([[0,C.ultra],[.4,C.violet],[.7,C.pink],[1,C.sky]])+circ(200,130,48,'#fff')+wave(140,3,40,C.turq)+wave(165,4,50,C.blue)+wave(195,5,60,C.ultra);
+  if(k==='pool'){d=`<rect width="400" height="240" fill="${C.turq}"/>`;[25,65,105,145,185,225].forEach((y,i)=>d+=`<path d="M0 ${y}q25 -10 50 0t50 0t50 0t50 0t50 0t50 0t50 0t50 0" fill="none" stroke="#fff" stroke-opacity="${i%2?.55:.85}" stroke-width="3"/>`);for(let i=0;i<14;i++)d+=circ(15+i*28,120,6,i%2?'#fff':C.pink)}
+  if(k==='palm')d=grad([[0,C.pink],[1,C.sky]])+circ(280,115,40,'#fff')+wave(170,4,80,C.ultra)+palm(80,70,1.15,C.ultra)+palm(170,105,.8,C.ultra)+palm(330,60,1.25,C.ultra);
+  if(k==='waves')d=`<rect width="400" height="240" fill="${C.sky}"/>`+wave(60,8,80,'#fff')+wave(100,9,90,C.turq)+wave(145,10,100,C.blue)+wave(190,10,110,C.ultra);
+  if(k==='grid'){d=grad([[0,C.ultra],[.55,C.violet]]).replace('height="240"','height="130"')+`<rect y="130" width="400" height="110" fill="${C.ultra}"/>`+circ(200,115,56,C.pink).replace('/>',' clip-path="inset(0 0 15px 0)"/>')+`<rect y="130" width="400" height="110" fill="${C.ultra}"/>`;[6,18,34,56,86].forEach(y=>d+=`<line x1="0" x2="400" y1="${130+y}" y2="${130+y}" stroke="${C.turq}" stroke-width="2"/>`);for(let i=-6;i<=6;i++)d+=`<line x1="200" y1="130" x2="${200+i*70}" y2="240" stroke="${C.turq}" stroke-width="2"/>`}
+  if(k==='neon')d=`<rect width="400" height="240" fill="${C.violet}"/><path d="M50 240V120a60 60 0 0 1 120 0V240Z" fill="${C.pink}"/>`+circ(270,85,42,C.turq)+`<path d="M225 240L295 140L370 240Z" fill="${C.sky}"/><path d="M20 40q30 -30 60 0t60 0t60 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>`+circ(110,90,12,C.green);
+  if(k==='green')d=grad([[0,C.sky],[.6,C.turq],[1,C.green]])+circ(300,70,32,'#fff')+wave(150,10,120,C.green)+wave(185,8,100,'#fff')+palm(70,60,1.2,C.ultra)+palm(150,95,.8,C.ultra)+wave(215,5,90,C.turq);
+  if(k==='pink')d=grad([[0,C.pink],[1,C.violet]])+circ(200,120,50,'#fff')+wave(150,6,60,C.pink)+wave(185,6,70,C.violet)+palm(60,70,1.1,'#fff')+palm(340,60,1.2,'#fff');
+  return `<svg viewBox="0 0 400 240" preserveAspectRatio="${slice?'xMidYMid slice':'xMidYMid meet'}" role="img" aria-label="${k}">${d}</svg>`;
+}
+function rnd(seed){return()=>{seed|=0;seed=seed+0x6D2B79F5|0;let x=Math.imul(seed^seed>>>15,1|seed);x=x+Math.imul(x^x>>>7,61|x)^x;return((x^x>>>14)>>>0)/4294967296}}
+function randHat(r,pool){const pick=a=>a[Math.floor(r()*a.length)];const c1=pick(pool);let c2=pick(pool);while(c2===c1)c2=pick(pool);let c3=pick(pool);while(c3===c1||c3===c2)c3=pick(pool);return hat(c1,c2,pick(PATS),c3)}
+function hatGrid(seed,pool,n,label){const r=rnd(seed);return `<div class="grid">${Array.from({length:n},(_,i)=>`<figure class="fig"><div class="tile" style="background:${TINTS[i%4]}">${randHat(r,pool)}</div>${label?`<figcaption>${label(i)}</figcaption>`:''}</figure>`).join('')}</div>`}
+async function copyText(s,btn){const o=btn.textContent;let m;try{await navigator.clipboard.writeText(s);m=t('copied')}catch(e){m=t('copy_fail')}btn.textContent=m;setTimeout(()=>btn.textContent=o,1800)}
+
+/* ===== Shopping room ===== */
+const shop={tab:'always',cart:{},colors:new Set(),notes:''};
+function buildShop(){return `<h2 class="h" data-i="shop_h"></h2><p class="lead" data-i="shop_intro"></p><p class="note" data-i="shop_size"></p><div class="tabs" id="shop-tabs" role="tablist"></div><div id="shop-pane"></div>`}
+function orderMsg(){
+  const L=[],items=Object.entries(shop.cart);
+  L.push(t(items.length?'msg_hi':'msg_custom'));
+  items.forEach(([id,q])=>{const p=PRODUCTS.find(x=>x.id===id);L.push(`- ${p.name} ×${q} (${money(p.price*q)})`)});
+  L.push(t('msg_size',{c:CONFIG.circumference}));
+  if(shop.colors.size)L.push(t('msg_colors',{c:[...shop.colors].map(k=>t('c_'+k)).join(', ')}));
+  if(shop.notes.trim())L.push(t('msg_notes',{n:shop.notes.trim()}));
+  return L.join('\n');
+}
+function cardHTML(p){
+  const q=shop.cart[p.id]||0,full=p.stock&&q>=p.stock;
+  const meta=p.stock?`<span class="badge">${t('left_n',{n:p.stock})}</span>`:`<span class="badge alt">${t('made_after')}</span>`;
+  return `<article class="card"><div class="tile" style="background:${p.bg}">${hat(...p.c)}</div><div class="cb"><h3>${p.name}</h3><div class="row"><b>${money(p.price)}</b>${meta}</div><button class="btn pri" data-act="add" data-id="${p.id}" ${full?'disabled':''}>${t('add')}${q?` (${q})`:''}</button></div></article>`;
+}
+function shopRender(){
+  const pane=$('#shop-pane');if(!pane)return;
+  const count=Object.values(shop.cart).reduce((a,b)=>a+b,0);
+  $('#shop-tabs').innerHTML=['always','small','custom','order'].map(k=>`<button class="tab" role="tab" aria-selected="${shop.tab===k}" data-act="tab" data-tab="${k}">${t('tab_'+k)}${k==='order'&&count?` (${count})`:''}</button>`).join('');
+  let h='';
+  if(shop.tab==='always')h=`<p class="lead">${t('always_blurb')}</p><div class="grid">${PRODUCTS.filter(p=>!p.stock).map(cardHTML).join('')}</div>`;
+  if(shop.tab==='small')h=`<p class="lead">${t('small_blurb')}</p><div class="grid">${PRODUCTS.filter(p=>p.stock).map(cardHTML).join('')}</div>`;
+  if(shop.tab==='custom')h=`<h3 class="h" style="font-size:19px">${t('custom_h')}</h3><p class="lead">${t('custom_intro')}</p><div class="swatches">${Object.keys(COL).map(k=>`<button class="sw" data-act="color" data-k="${k}" aria-pressed="${shop.colors.has(k)}"><i style="background:${COL[k]}"></i>${t('c_'+k)}</button>`).join('')}</div><p class="note">${t('custom_hint')}</p><button class="btn pri" data-act="tab" data-tab="order">${t('tab_order')}</button>`;
+  if(shop.tab==='order'){
+    const items=Object.entries(shop.cart),sum=items.reduce((a,[id,q])=>a+PRODUCTS.find(x=>x.id===id).price*q,0);
+    const empty=!items.length&&!shop.colors.size;
+    h=`<h3 class="h" style="font-size:19px">${t('order_h')}</h3>`;
+    if(empty)h+=`<p class="lead">${t('order_empty')}</p>`;
+    else{
+      h+=`<ul class="lines">${items.map(([id,q])=>{const p=PRODUCTS.find(x=>x.id===id);return `<li><span>${p.name} ×${q}</span><span>${money(p.price*q)} <button class="btn" data-act="rm" data-id="${id}">${t('remove')}</button></span></li>`}).join('')}</ul>`;
+      if(items.length)h+=`<p><b>${t('total')}: ${money(sum)}</b></p>`;
+      if(shop.colors.size)h+=`<p>${t('msg_colors',{c:[...shop.colors].map(k=>t('c_'+k)).join(', ')})}</p>`;
+      h+=`<label for="notes">${t('notes_label')}</label><textarea id="notes" rows="2" placeholder="${t('notes_ph')}">${shop.notes.replace(/</g,'&lt;')}</textarea>
+      <label for="msg">${t('msg_label')}</label><textarea id="msg" rows="6" readonly></textarea>
+      <div class="row" style="justify-content:flex-start;margin:10px 0"><button class="btn pri" data-act="copy">${t('copy_msg')}</button><a id="mailto" href="#">${t('mail_open')}</a></div>
+      <p class="note">${t('order_how')}</p>
+      <dl class="kv"><dt>${t('email_l')}</dt><dd>${CONFIG.email}</dd><dt>${t('ig_l')}</dt><dd><a href="https://instagram.com/${CONFIG.instagram}" target="_blank" rel="noopener">@${CONFIG.instagram}</a></dd></dl>`;
+    }
+  }
+  pane.innerHTML=h;
+  if($('#msg'))updMsg();
+}
+function updMsg(){const m=orderMsg();$('#msg').value=m;$('#mailto').href=`mailto:${CONFIG.email}?subject=Sondreniente&body=${encodeURIComponent(m)}`}
+function initShop(body){
+  body.addEventListener('click',e=>{
+    const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+    if(a==='tab'){shop.tab=b.dataset.tab}
+    if(a==='add'){const p=PRODUCTS.find(x=>x.id===b.dataset.id);const q=(shop.cart[p.id]||0)+1;if(!p.stock||q<=p.stock)shop.cart[p.id]=q}
+    if(a==='rm'){delete shop.cart[b.dataset.id]}
+    if(a==='color'){const k=b.dataset.k;shop.colors.has(k)?shop.colors.delete(k):shop.colors.add(k)}
+    if(a==='copy'){copyText($('#msg').value,b);return}
+    shopRender();
+  });
+  body.addEventListener('input',e=>{if(e.target.id==='notes'){shop.notes=e.target.value;updMsg()}});
+  renderers.shopping=shopRender;shopRender();
+}
+
+/* ===== About ===== */
+const buildAbout=()=>`<h2 class="h" data-i="about_h"></h2><div class="banner">${scene('sunset',true)}</div><p class="lead" data-i="about_1"></p><p class="lead" data-i="about_2"></p><p class="lead" data-i="about_3"></p>
+<dl class="kv"><dt data-i="f_circ"></dt><dd data-i="f_circ_v"></dd><dt data-i="f_hand"></dt><dd data-i="f_hand_v"></dd><dt data-i="f_pal"></dt><dd data-i="f_pal_v"></dd><dt data-i="f_mood"></dt><dd data-i="f_mood_v"></dd></dl>`;
+
+/* ===== Lookbook ===== */
+const lb={year:CONFIG.lookbookYears[CONFIG.lookbookYears.length-1]};
+const buildLook=()=>`<h2 class="h" data-i="r_lookbook"></h2><p class="lead" data-i="lb_intro"></p><div class="tabs" id="lb-tabs" role="tablist"></div><div id="lb-pane"></div>`;
+function lbRender(){
+  $('#lb-tabs').innerHTML=CONFIG.lookbookYears.map(y=>`<button class="tab" role="tab" aria-selected="${lb.year===y}" data-y="${y}">${y}</button>`).join('');
+  $('#lb-pane').innerHTML=hatGrid(lb.year,Object.values(COL),6,i=>`${lb.year} · 0${i+1}`);
+}
+function initLook(body){body.addEventListener('click',e=>{const b=e.target.closest('[data-y]');if(b){lb.year=+b.dataset.y;lbRender()}});lbRender()}
+
+/* ===== Music ===== */
+const TRACKS=[['Moby','Porcelain'],['Moby','Natural Blues'],['Moby','Why Does My Heart Feel So Bad?'],['Jan Hammer','Crockett’s Theme']];
+const buildMusic=()=>`<h2 class="h" data-i="r_music"></h2><p class="lead" data-i="music_intro"></p>
+<div class="player"><button class="btn pri" id="fm-btn" data-i="play"></button><div><b data-i="fm_h"></b><div style="font-size:13px" data-i="fm_note"></div></div><div class="eq" id="eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div></div>
+<h3 class="h" style="font-size:19px" data-i="tracks_h"></h3>
+<ul class="tracks">${TRACKS.map(([a,s])=>`<li><b>${a}</b> · <a href="https://open.spotify.com/search/${encodeURIComponent(a+' '+s)}" target="_blank" rel="noopener">${s}</a></li>`).join('')}</ul>
+${CONFIG.spotify?`<p><a class="btn pri" style="display:inline-block;text-decoration:none;color:var(--ink)" href="${CONFIG.spotify}" target="_blank" rel="noopener" data-i="playlist"></a></p>`:''}`;
+function initMusic(body){
+  let ac,master,noise,timer=null,step=0,next=0;const spb=60/98;
+  const prog=[[57,60,64],[53,57,60],[48,52,55],[55,59,62]],f=n=>440*Math.pow(2,(n-69)/12);
+  const btn=$('#fm-btn',body),eq=$('#eq',body);
+  function setup(){ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.45;master.connect(ac.destination);
+    noise=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  function osc(type,freq,det,cut,t0,dur,vol,att){const o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();o.type=type;o.frequency.value=freq;o.detune.value=det;fl.type='lowpass';fl.frequency.value=cut;
+    g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+att);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(fl);fl.connect(g);g.connect(master);o.start(t0);o.stop(t0+dur+.05)}
+  function kick(t0){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t0);o.frequency.exponentialRampToValueAtTime(40,t0+.12);g.gain.setValueAtTime(.9,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.25);o.connect(g);g.connect(master);o.start(t0);o.stop(t0+.3)}
+  function hit(t0,hp,vol,dur){const s=ac.createBufferSource(),g=ac.createGain(),fl=ac.createBiquadFilter();s.buffer=noise;fl.type='highpass';fl.frequency.value=hp;g.gain.setValueAtTime(vol,t0);g.gain.exponentialRampToValueAtTime(.001,t0+dur);s.connect(fl);fl.connect(g);g.connect(master);s.start(t0);s.stop(t0+dur+.02)}
+  function play(st,t0){const ch=prog[Math.floor(st/16)%4],pos=st%16;
+    if(pos===0)ch.forEach(n=>[-7,7].forEach(dt=>osc('sawtooth',f(n),dt,900,t0,spb*4,.05,.6)));
+    if(pos%4===0)kick(t0);
+    if(pos===4||pos===12)hit(t0,1500,.3,.18);
+    if(pos%2===1)hit(t0,7000,.07,.04);
+    if(pos===0||pos===6||pos===10)osc('sawtooth',f(ch[0]-24),0,500,t0,.35,.28,.01);
+    if(pos%2===0)osc('square',f(ch[[0,1,2,1,2,1,0,2][pos/2]]+12),0,2400,t0,.28,.07,.01)}
+  function sched(){while(next<ac.currentTime+.25){play(step,next);next+=spb/4;step++}}
+  function stop(){if(timer){clearInterval(timer);timer=null}if(ac)ac.suspend();eq.classList.remove('on');btn.dataset.i='play';btn.textContent=t('play')}
+  btn.addEventListener('click',async()=>{
+    if(timer){stop();return}
+    try{if(!ac)setup();await ac.resume();step=0;next=ac.currentTime+.08;timer=setInterval(sched,60);eq.classList.add('on');btn.dataset.i='stop';btn.textContent=t('stop')}catch(e){}
+  });
+  return()=>{stop();if(ac)ac.close()};
+}
+
+/* ===== Game ===== */
+const buildGame=()=>`<h2 class="h" data-i="r_gaming"></h2><p class="lead" data-i="game_intro"></p>
+<div class="hud"><span><span data-i="score"></span>: <b id="g-score">0</b></span><span><span data-i="lives"></span>: <b id="g-lives">3</b></span><span><span data-i="best"></span>: <b id="g-best">0</b></span></div>
+<div style="position:relative"><canvas id="g-cv" width="360" height="440" aria-label="game"></canvas>
+<div id="g-over" style="position:absolute;inset:0;display:grid;place-items:center;align-content:center;gap:10px;background:rgba(13,18,64,.45)"><b id="g-msg" style="color:#fff;font:600 28px var(--display)"></b><button class="btn pri" id="g-start" data-i="start_game"></button></div></div>`;
+function initGame(body){
+  const cv=$('#g-cv',body),ctx=cv.getContext('2d'),W=360,H=440;
+  const faces=['🐬','🌴','💿','🍬','👾','🧿','🐟','🩴'];
+  const s={run:false,x:W/2,items:[],score:0,lives:3,t:0,best:0,L:false,R:false};
+  try{s.best=+localStorage.getItem('sond-best')||0}catch(e){}
+  const hud=()=>{$('#g-score',body).textContent=s.score;$('#g-lives',body).textContent=s.lives;$('#g-best',body).textContent=s.best};
+  let raf=0;
+  function draw(){
+    const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b2bb8');g.addColorStop(.5,'#8b5cf6');g.addColorStop(.85,'#ff77c0');g.addColorStop(1,'#8fd9f5');
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.font='32px "Apple Color Emoji","Segoe UI Emoji",system-ui';s.items.forEach(i=>ctx.fillText(i.f,i.x,i.y));
+    ctx.font='46px "Apple Color Emoji","Segoe UI Emoji",system-ui';ctx.fillText('🧢',s.x,H-30);
+  }
+  function tick(){
+    if(!s.run)return;s.t++;
+    if(s.L)s.x=Math.max(24,s.x-6);if(s.R)s.x=Math.min(W-24,s.x+6);
+    if(s.t%Math.max(22,66-s.score)===0)s.items.push({x:24+Math.random()*(W-48),y:-20,v:1.8+Math.min(3.2,s.score/22),f:faces[Math.floor(Math.random()*faces.length)]});
+    s.items=s.items.filter(i=>{i.y+=i.v;
+      if(i.y>H-62&&i.y<H-14&&Math.abs(i.x-s.x)<36){s.score++;return false}
+      if(i.y>H+10){s.lives--;return false}return true});
+    if(s.score>s.best){s.best=s.score;try{localStorage.setItem('sond-best',s.best)}catch(e){}}
+    hud();draw();
+    if(s.lives<=0){s.run=false;$('#g-msg',body).textContent=t('game_over');$('#g-msg',body).dataset.i='game_over';const b=$('#g-start',body);b.dataset.i='again';b.textContent=t('again');$('#g-over',body).style.display='grid';return}
+    raf=requestAnimationFrame(tick);
+  }
+  $('#g-start',body).addEventListener('click',()=>{s.items=[];s.score=0;s.lives=3;s.t=0;s.x=W/2;s.run=true;$('#g-over',body).style.display='none';hud();raf=requestAnimationFrame(tick)});
+  const pos=e=>{const r=cv.getBoundingClientRect();s.x=Math.max(24,Math.min(W-24,(e.clientX-r.left)/r.width*W))};
+  cv.addEventListener('pointerdown',e=>{if(s.run)pos(e)});cv.addEventListener('pointermove',e=>{if(s.run&&(e.buttons||e.pointerType==='touch'))pos(e)});
+  const kd=e=>{if(!s.run)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){s.L=true;e.preventDefault()}if(k==='arrowright'||k==='d'){s.R=true;e.preventDefault()}};
+  const ku=e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')s.L=false;if(k==='arrowright'||k==='d')s.R=false};
+  addEventListener('keydown',kd);addEventListener('keyup',ku);
+  hud();draw();
+  return()=>{s.run=false;cancelAnimationFrame(raf);removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+}
+
+/* ===== Green / pink rooms ===== */
+const buildColor=k=>()=>`<h2 class="h" data-i="r_${k}"></h2><p class="lead" data-i="${k}_intro"></p><div class="banner">${scene(k,true)}</div>${hatGrid(k==='green'?7:11,k==='green'?[COL.green,COL.turq,COL.white,COL.gray,COL.sky]:[COL.pink,COL.violet,COL.white,COL.sky,COL.gray],6)}`;
+
+/* ===== Inspo ===== */
+const buildInspo=()=>`<h2 class="h" data-i="r_inspo"></h2><p class="lead" data-i="inspo_intro"></p>
+<h3 class="h" style="font-size:19px" data-i="palette_h"></h3><div class="pal">${Object.keys(COL).map(k=>`<div style="background:${COL[k]};color:${['ultra','blue','violet'].includes(k)?'#fff':'#0d1240'}" data-i="c_${k}"></div>`).join('')}</div>
+<h3 class="h" style="font-size:19px" data-i="vibe_h"></h3><div class="chips"><span class="chip" data-i="v1"></span><span class="chip" data-i="v2"></span><span class="chip" data-i="v3"></span><span class="chip" data-i="v4"></span></div>
+<div class="stickers" aria-hidden="true">💚💕🌴🌊👙🛼🧤🍬🤍🎽💅🐟👾🩴👛🐬🌎🏄‍♀️💿🔫🧿🖼</div>`;
+
+/* ===== Paint ===== */
+const buildPaint=()=>`<h2 class="h" data-i="r_paint"></h2><p class="lead" data-i="paint_intro"></p>
+<div class="tools" id="p-tools">${[...Object.values(COL),'#0d1240'].map((c,i)=>`<button class="dot" data-c="${c}" style="background:${c}" aria-label="${c}" aria-pressed="${i===3}"></button>`).join('')}
+<label for="p-size" style="margin:0" data-i="size"></label><input type="range" id="p-size" min="2" max="40" value="8"><button class="btn" id="p-er" data-i="eraser" aria-pressed="false"></button><button class="btn" id="p-clr" data-i="clear"></button></div>
+<canvas id="p-cv" width="600" height="360" aria-label="canvas"></canvas>`;
+function initPaint(body){
+  const cv=$('#p-cv',body),ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,600,360);ctx.lineCap='round';ctx.lineJoin='round';
+  let col=COL.ultra,er=false,down=false,last=null;
+  const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*600,(e.clientY-r.top)/r.height*360]};
+  const seg=(a,b)=>{ctx.strokeStyle=er?'#fff':col;ctx.lineWidth=+$('#p-size',body).value;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0]+.01,b[1]);ctx.stroke()};
+  cv.addEventListener('pointerdown',e=>{down=true;cv.setPointerCapture(e.pointerId);last=pos(e);seg(last,last)});
+  cv.addEventListener('pointermove',e=>{if(!down)return;const p=pos(e);seg(last,p);last=p});
+  ['pointerup','pointercancel'].forEach(n=>cv.addEventListener(n,()=>down=false));
+  $('#p-tools',body).addEventListener('click',e=>{const d=e.target.closest('.dot');if(!d)return;col=d.dataset.c;er=false;$('#p-er',body).setAttribute('aria-pressed','false');$$('.dot',body).forEach(x=>x.setAttribute('aria-pressed',x===d))});
+  $('#p-er',body).addEventListener('click',e=>{er=!er;e.currentTarget.setAttribute('aria-pressed',er);e.currentTarget.classList.toggle('pressed',er)});
+  $('#p-clr',body).addEventListener('click',()=>{ctx.fillStyle='#fff';ctx.fillRect(0,0,600,360)});
+}
+
+/* ===== Pictures ===== */
+const PIC=['sunset','pool','palm','waves','grid','neon'],pic={i:0};
+const buildPics=()=>`<h2 class="h" data-i="r_pictures"></h2><p class="lead" data-i="pics_intro"></p><div class="slide" id="pic-slide"></div>
+<div class="row" style="margin-top:10px;justify-content:space-between"><button class="btn" id="pic-prev" data-i="prev"></button><b id="pic-cap" style="font-family:var(--mono)"></b><button class="btn pri" id="pic-next" data-i="next"></button></div>`;
+function picRender(){$('#pic-slide').innerHTML=scene(PIC[pic.i]);$('#pic-cap').textContent=`${pic.i+1}/${PIC.length} · ${t('p'+pic.i)}`}
+function initPics(body){const go=d=>{pic.i=(pic.i+d+PIC.length)%PIC.length;picRender()};$('#pic-prev',body).onclick=()=>go(-1);$('#pic-next',body).onclick=()=>go(1);$('#pic-slide',body).onclick=()=>go(1);renderers.pictures=picRender;picRender()}
+
+/* ===== Mission ===== */
+const buildMission=()=>`<h2 class="h" data-i="mission_h"></h2><div class="banner">${scene('grid',true)}</div><p class="lead" style="font-size:18px;font-weight:600" data-i="m_lead"></p>
+<div class="m"><div><b data-i="m1_h"></b><span data-i="m1"></span></div><div><b data-i="m2_h"></b><span data-i="m2"></span></div><div><b data-i="m3_h"></b><span data-i="m3"></span></div></div><p data-i="m_vibe"></p>`;
+
+/* ===== Contact ===== */
+const buildContact=()=>`<h2 class="h" data-i="contact_h"></h2><p class="lead" data-i="contact_intro"></p>
+<dl class="kv"><dt data-i="email_l"></dt><dd><span>${CONFIG.email}</span> <button class="btn" id="c-copy" data-i="copy_email"></button></dd>
+<dt data-i="ig_l"></dt><dd><a href="https://instagram.com/${CONFIG.instagram}" target="_blank" rel="noopener">@${CONFIG.instagram}</a></dd>
+${CONFIG.phone?`<dt data-i="phone_l"></dt><dd>${CONFIG.phone}</dd>`:''}</dl>
+<p><b data-i="calls_rule"></b></p><p><span class="badge-call" id="c-today"></span></p>`;
+function contactRender(){
+  const n=new Date(),odd=n.getDate()%2===1,el=$('#c-today');if(!el)return;
+  const d=n.toLocaleDateString(lang==='pl'?'pl-PL':'en-GB',{day:'numeric',month:'long'});
+  el.textContent=t(odd?'today_odd':'today_even',{d});el.classList.toggle('even',!odd);
+}
+function initContact(body){$('#c-copy',body).addEventListener('click',e=>copyText(CONFIG.email,e.currentTarget));renderers.contact=contactRender;contactRender()}
+
+/* ===== Window manager ===== */
+const ROOMS=[
+ {id:'shopping',ico:'👛',w:800,h:640,build:buildShop,init:initShop},
+ {id:'about',ico:'🐬',w:560,h:560,build:buildAbout},
+ {id:'lookbook',ico:'👙',w:700,h:600,build:buildLook,init:initLook},
+ {id:'music',ico:'💿',w:520,h:520,build:buildMusic,init:initMusic},
+ {id:'gaming',ico:'👾',w:440,h:690,build:buildGame,init:initGame},
+ {id:'green',ico:'🌴',w:700,h:600,build:buildColor('green')},
+ {id:'pink',ico:'💕',w:700,h:600,build:buildColor('pink')},
+ {id:'inspo',ico:'🍬',w:620,h:560,build:buildInspo},
+ {id:'paint',ico:'🖼',w:680,h:600,build:buildPaint,init:initPaint},
+ {id:'pictures',ico:'🌊',w:620,h:520,build:buildPics,init:initPics},
+ {id:'mission',ico:'🧿',w:560,h:560,build:buildMission},
+ {id:'contact',ico:'🌎',w:520,h:460,build:buildContact,init:initContact}
+];
+const igURL='https://instagram.com/'+CONFIG.instagram;
+const mobileQ=matchMedia('(max-width:720px)');
+const wins={};let zTop=10,cascade=0,activeId=null;
+
+function focusWin(id){
+  activeId=id;wins[id].el.style.zIndex=++zTop;
+  Object.entries(wins).forEach(([k,w])=>{w.el.classList.toggle('active',k===id);w.btn.classList.toggle('pressed',k===id&&!w.el.hidden)});
+}
+function openRoom(id){
+  const r=ROOMS.find(x=>x.id===id);if(!r)return;
+  let w=wins[id];
+  if(!w){
+    const el=document.createElement('section');el.className='win';el.setAttribute('role','dialog');el.setAttribute('aria-labelledby','tt-'+id);
+    const off=(cascade++%5)*30,width=Math.min(r.w,innerWidth-24),top=Math.max(8,18+off);
+    el.style.width=width+'px';el.style.height=Math.max(280,Math.min(r.h,innerHeight-var_tb()-top-10))+'px';
+    el.style.left=Math.max(8,Math.min(300+off,innerWidth-width-12))+'px';el.style.top=top+'px';
+    el.innerHTML=`<div class="wtb"><span>${r.ico}</span><span class="tt" id="tt-${id}" data-i="r_${id}"></span><button class="bevel" data-w="min" data-al="minimize" title="–">_</button><button class="bevel" data-w="close" data-al="close">×</button></div><div class="wb"></div>`;
+    $('#wins').appendChild(el);
+    const body=$('.wb',el);body.innerHTML=r.build();
+    const btn=document.createElement('button');btn.className='tbtn bevel';btn.textContent=r.ico+' ';
+    const span=document.createElement('span');span.dataset.i='r_'+id;btn.appendChild(span);$('#tasks').appendChild(btn);
+    w={el,btn,body,destroy:null};wins[id]=w;
+    w.destroy=r.init?r.init(body):null;
+    el.addEventListener('pointerdown',()=>focusWin(id),true);
+    btn.addEventListener('click',()=>{if(el.hidden){el.hidden=false;focusWin(id)}else if(activeId===id){el.hidden=true;btn.classList.remove('pressed')}else focusWin(id)});
+    el.addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(!b)return;if(b.dataset.w==='close')closeRoom(id);else{el.hidden=true;btn.classList.remove('pressed')}});
+    const tb=$('.wtb',el);
+    tb.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button')||mobileQ.matches)return;
+      const sx=e.clientX,sy=e.clientY,ox=el.offsetLeft,oy=el.offsetTop;tb.setPointerCapture(e.pointerId);
+      const mv=ev=>{el.style.left=Math.max(80-el.offsetWidth,Math.min(innerWidth-80,ox+ev.clientX-sx))+'px';el.style.top=Math.max(0,Math.min(innerHeight-var_tb()-30,oy+ev.clientY-sy))+'px'};
+      const up=()=>{tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up)};
+      tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up);
+    });
+    applyLang();
+  }
+  w.el.hidden=false;focusWin(id);closeStart();
+  if(location.hash!=='#'+id)location.hash=id;
+}
+function var_tb(){return 40}
+function closeRoom(id){const w=wins[id];if(!w)return;if(w.destroy)w.destroy();w.el.remove();w.btn.remove();delete wins[id];delete renderers[id];
+  if(activeId===id){activeId=null;const ks=Object.keys(wins).filter(k=>!wins[k].el.hidden);if(ks.length)focusWin(ks[ks.length-1])}}
+
+/* ===== Start menu, icons, language, clock ===== */
+function buildChrome(){
+  $('#icons').innerHTML=ROOMS.map(r=>`<button class="icon" data-room="${r.id}"><span class="ico" aria-hidden="true">${r.ico}</span><span data-i="r_${r.id}"></span></button>`).join('')+
+    `<a class="icon" href="${igURL}" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">🏄‍♀️</span><span data-i="r_instagram"></span></a>`;
+  $('#start').innerHTML=`<div class="startband" aria-hidden="true">Sondreniente</div><div class="startlist">${ROOMS.map(r=>`<button data-room="${r.id}"><span class="ico" aria-hidden="true">${r.ico}</span><span data-i="r_${r.id}"></span></button>`).join('')}<hr><a href="${igURL}" target="_blank" rel="noopener"><span class="ico" aria-hidden="true">🏄‍♀️</span><span data-i="r_instagram"></span></a></div>`;
+  $('#palms').innerHTML=palm(90,60,1.3,'#0d1240')+palm(200,100,1,'#0d1240');
+}
+function closeStart(){$('#start').hidden=true;$('#startbtn').setAttribute('aria-expanded','false');$('#startbtn').classList.remove('pressed')}
+function applyLang(){
+  document.documentElement.lang=lang;
+  $$('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $$('[data-al]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.al)));
+  $$('.lang button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===lang));
+  Object.values(renderers).forEach(fn=>fn());
+  clock();
+}
+function clock(){$('#clock').textContent=new Date().toLocaleTimeString(lang==='pl'?'pl-PL':'en-GB',{hour:'2-digit',minute:'2-digit'})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-room]');if(b)openRoom(b.dataset.room)});
+$('.lang').addEventListener('click',e=>{const b=e.target.closest('[data-lang]');if(!b)return;lang=b.dataset.lang;try{localStorage.setItem('sond-lang',lang)}catch(x){}applyLang()});
+$('#startbtn').addEventListener('click',()=>{const s=$('#start');s.hidden=!s.hidden;$('#startbtn').setAttribute('aria-expanded',!s.hidden);$('#startbtn').classList.toggle('pressed',!s.hidden)});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#start,#startbtn'))closeStart()});
+addEventListener('hashchange',()=>{const id=location.hash.slice(1);if(ROOMS.some(r=>r.id===id))openRoom(id)});
+
+buildChrome();applyLang();setInterval(clock,20000);
+{const id=location.hash.slice(1);if(ROOMS.some(r=>r.id===id))openRoom(id);else if(!mobileQ.matches)openRoom('shopping')}
+</script>
+</body>
+</html>
