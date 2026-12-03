@@ -58,3 +58,26 @@ export function parseSettings(b: any) {
 
 export const slugify = (s: string) =>
   s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'hat'
+
+const DEFAULT_WALLPAPER = { base: '#3fb8e6', cloud: '#ffffff', fx: 0.012, fy: 0.04, octaves: 3, seed: 4, density: 1.4, cutoff: -0.45, size: 300 }
+const num = (v: unknown, name: string, min: number, max: number) => {
+  const n = Number(v)
+  if (!Number.isFinite(n) || n < min || n > max) throw bad(`${name} must be a number from ${min} to ${max}`)
+  return n
+}
+const hex = (v: unknown, name: string) => {
+  if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw bad(`${name} is not a valid color`)
+  return v.toLowerCase()
+}
+export function parseWallpaper(b: any) {
+  return {
+    base: hex(b?.base, 'background color'), cloud: hex(b?.cloud, 'cloud color'),
+    fx: num(b?.fx, 'horizontal stretch', 0.001, 0.2), fy: num(b?.fy, 'vertical stretch', 0.001, 0.2),
+    octaves: int(b?.octaves, 'detail', 1, 6), seed: int(b?.seed, 'seed', 0, 999),
+    density: num(b?.density, 'density', 0.1, 6), cutoff: num(b?.cutoff, 'cutoff', -3, 1),
+    size: int(b?.size, 'tile size', 64, 800)
+  }
+}
+export function readWallpaper(raw: string | undefined) {
+  try { return raw ? parseWallpaper(JSON.parse(raw)) : DEFAULT_WALLPAPER } catch { return DEFAULT_WALLPAPER }
+}

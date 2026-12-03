@@ -1,4 +1,4 @@
-import { COL, TINTS } from '~/data/site'
+import { COL, TINTS, DEFAULT_WALLPAPER } from '~/data/site'
 import type { Config, SiteData } from '~/data/site'
 
 export interface Product {
@@ -6,7 +6,7 @@ export interface Product {
   c: [string, string, string, string]; bg: string; image?: string
 }
 
-const EMPTY: Config = { email: '', instagram: '', phone: '', spotify: '', circumference: 57, lookbookYears: [] }
+const EMPTY: Config = { email: '', instagram: '', phone: '', spotify: '', circumference: 57, lookbookYears: [], wallpaper: DEFAULT_WALLPAPER }
 
 /* the shop content from the database; loaded once on the server by loadSite() */
 export const useSite = () => {

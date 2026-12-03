@@ -1,13 +1,14 @@
 <script setup lang="ts">
 const { t } = useLang()
 const W = 360, H = 440
-const faces = ['🐬', '🌴', '💿', '🍬', '👾', '🧿', '🐟', '🩴']
+const HATS = 12, SIZE = 56
+const imgs: HTMLImageElement[] = []
 
 const cv = ref<HTMLCanvasElement>()
 const score = ref(0), lives = ref(3), best = ref(0)
 const over = ref(true), gameOver = ref(false)
 
-const s = { run: false, x: W / 2, items: [] as { x: number; y: number; v: number; f: string }[], t: 0, L: false, R: false }
+const s = { run: false, x: W / 2, items: [] as { x: number; y: number; v: number; f: number }[], t: 0, L: false, R: false }
 let ctx: CanvasRenderingContext2D
 let raf = 0
 
@@ -15,8 +16,13 @@ function draw() {
   const g = ctx.createLinearGradient(0, 0, 0, H)
   g.addColorStop(0, '#1b2bb8'); g.addColorStop(.5, '#8b5cf6'); g.addColorStop(.85, '#ff77c0'); g.addColorStop(1, '#8fd9f5')
   ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
-  ctx.font = '32px "Apple Color Emoji","Segoe UI Emoji",system-ui'
-  s.items.forEach(i => ctx.fillText(i.f, i.x, i.y))
+  s.items.forEach(i => {
+    const im = imgs[i.f]
+    if (!im || !im.naturalWidth) return
+    const k = SIZE / Math.max(im.naturalWidth, im.naturalHeight)
+    const w = im.naturalWidth * k, h = im.naturalHeight * k
+    ctx.drawImage(im, i.x - w / 2, i.y - h / 2, w, h)
+  })
   ctx.font = '46px "Apple Color Emoji","Segoe UI Emoji",system-ui'
   ctx.fillText('🧢', s.x, H - 30)
 }
@@ -26,7 +32,7 @@ function tick() {
   if (s.L) s.x = Math.max(24, s.x - 6)
   if (s.R) s.x = Math.min(W - 24, s.x + 6)
   if (s.t % Math.max(22, 66 - score.value) === 0)
-    s.items.push({ x: 24 + Math.random() * (W - 48), y: -20, v: 1.8 + Math.min(3.2, score.value / 22), f: faces[Math.floor(Math.random() * faces.length)] })
+    s.items.push({ x: 24 + Math.random() * (W - 48), y: -20, v: 1.8 + Math.min(3.2, score.value / 22), f: Math.floor(Math.random() * HATS) })
   s.items = s.items.filter(i => {
     i.y += i.v
     if (i.y > H - 62 && i.y < H - 14 && Math.abs(i.x - s.x) < 36) { score.value++; return false }
@@ -66,6 +72,7 @@ const ku = (e: KeyboardEvent) => {
 
 onMounted(() => {
   ctx = cv.value!.getContext('2d')!
+  for (let n = 1; n <= HATS; n++) { const im = new Image(); im.src = `/hats/hat${n}.png`; imgs.push(im) }
   try { best.value = +localStorage.getItem('sond-best')! || 0 } catch (e) {}
   addEventListener('keydown', kd); addEventListener('keyup', ku)
   draw()

@@ -5,7 +5,8 @@ export default defineEventHandler(() => {
   return {
     config: {
       email: s.email, instagram: s.instagram, phone: s.phone, spotify: s.spotify,
-      circumference: Number(s.circumference), lookbookYears: JSON.parse(s.lookbookYears) as number[]
+      circumference: Number(s.circumference), lookbookYears: JSON.parse(s.lookbookYears) as number[],
+      wallpaper: readWallpaper(s.wallpaper)
     },
     products
   }

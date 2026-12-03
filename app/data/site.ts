@@ -25,6 +25,21 @@ export const ROOMS = [
 ]
 export type RoomId = typeof ROOMS[number]['id']
 
+/* the desktop wallpaper tile (a repeating cloud texture), editable in /admin */
+export interface Wallpaper {
+  base: string; cloud: string; fx: number; fy: number; octaves: number; seed: number; density: number; cutoff: number; size: number
+}
+export const DEFAULT_WALLPAPER: Wallpaper = { base: '#3fb8e6', cloud: '#ffffff', fx: 0.012, fy: 0.04, octaves: 3, seed: 4, density: 1.4, cutoff: -0.45, size: 300 }
+
+export function wallpaperStyle(w: Wallpaper) {
+  const ch = (i: number) => (parseInt(w.cloud.slice(1 + i * 2, 3 + i * 2), 16) / 255).toFixed(3)
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='${w.size}' height='${w.size}'><filter id='w'>`
+    + `<feTurbulence type='fractalNoise' baseFrequency='${w.fx} ${w.fy}' numOctaves='${w.octaves}' seed='${w.seed}' stitchTiles='stitch'/>`
+    + `<feColorMatrix values='0 0 0 0 ${ch(0)}  0 0 0 0 ${ch(1)}  0 0 0 0 ${ch(2)}  0 0 0 ${w.density} ${w.cutoff}'/></filter>`
+    + `<rect width='100%' height='100%' filter='url(#w)'/></svg>`
+  return { backgroundColor: w.base, backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundSize: `${w.size}px ${w.size}px` }
+}
+
 export interface Config {
   email: string
   instagram: string
@@ -32,6 +47,7 @@ export interface Config {
   spotify: string
   circumference: number
   lookbookYears: number[]
+  wallpaper: Wallpaper
 }
 /* a product as the API sends it: colors are keys of COL */
 export interface ProductRow {

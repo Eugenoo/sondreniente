@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { COL, TINTS } from '~/data/site'
-import type { ProductRow, SiteData } from '~/data/site'
+import { COL, TINTS, DEFAULT_WALLPAPER, wallpaperStyle } from '~/data/site'
+import type { ProductRow, SiteData, Wallpaper } from '~/data/site'
 
 useHead({ title: 'Admin · Sondreniente', meta: [{ name: 'robots', content: 'noindex' }], bodyAttrs: { class: 'admin' } })
 
@@ -9,7 +9,7 @@ const colorKeys = Object.keys(COL)
 const errText = (e: any) => e?.data?.statusMessage || e?.statusMessage || 'Something went wrong'
 
 const state = ref<'loading' | 'out' | 'in'>('loading')
-const tab = ref<'products' | 'settings'>('products')
+const tab = ref<'products' | 'settings' | 'wallpaper'>('products')
 const password = ref('')
 const loginError = ref('')
 
@@ -20,6 +20,26 @@ const fresh = ref<ProductRow>(blank())
 const freshMsg = ref('')
 
 const form = reactive({ email: '', instagram: '', phone: '', spotify: '', circumference: 57, years: '' })
+const wp = reactive<Wallpaper>({ ...DEFAULT_WALLPAPER })
+const wpStyle = computed(() => wallpaperStyle(wp))
+const wpMsg = ref('')
+const wpBad = ref(false)
+const SLIDERS: { k: keyof Wallpaper; label: string; min: number; max: number; step: number }[] = [
+  { k: 'fx', label: 'Horizontal stretch (smaller = longer clouds)', min: 0.002, max: 0.1, step: 0.002 },
+  { k: 'fy', label: 'Vertical stretch (smaller = taller clouds)', min: 0.002, max: 0.1, step: 0.002 },
+  { k: 'octaves', label: 'Detail (layers of fluff)', min: 1, max: 6, step: 1 },
+  { k: 'density', label: 'Density (cloud contrast)', min: 0.2, max: 4, step: 0.1 },
+  { k: 'cutoff', label: 'Amount of cloud (lower = fewer clouds)', min: -2, max: 0.5, step: 0.05 },
+  { k: 'size', label: 'Tile size (px)', min: 100, max: 700, step: 10 },
+  { k: 'seed', label: 'Pattern seed', min: 0, max: 99, step: 1 }
+]
+const wpReset = () => Object.assign(wp, DEFAULT_WALLPAPER)
+const wpRandom = () => { wp.seed = Math.floor(Math.random() * 100) }
+async function saveWallpaper() {
+  wpMsg.value = ''; wpBad.value = false
+  try { await $fetch('/api/admin/wallpaper', { method: 'PUT', body: { ...wp } }); wpMsg.value = 'Saved' }
+  catch (e) { wpMsg.value = errText(e); wpBad.value = true }
+}
 const settingsMsg = ref('')
 const settingsBad = ref(false)
 
@@ -27,6 +47,7 @@ async function load() {
   const d = await $fetch<SiteData>('/api/site')
   rows.value = d.products.map(p => ({ ...p }))
   Object.assign(form, { ...d.config, years: d.config.lookbookYears.join(', ') })
+  Object.assign(wp, d.config.wallpaper)
 }
 async function enter() {
   try { await $fetch('/api/admin/me'); await load(); state.value = 'in' } catch (e) { state.value = 'out' }
@@ -120,6 +141,7 @@ async function saveSettings() {
           <div class="tabs" role="tablist">
             <button class="tab" role="tab" :aria-selected="tab === 'products'" @click="tab = 'products'">Products</button>
             <button class="tab" role="tab" :aria-selected="tab === 'settings'" @click="tab = 'settings'">Site settings</button>
+            <button class="tab" role="tab" :aria-selected="tab === 'wallpaper'" @click="tab = 'wallpaper'">Wallpaper</button>
           </div>
 
           <div v-if="tab === 'products'">
@@ -172,6 +194,26 @@ async function saveSettings() {
               </div>
             </div>
           </div>
+
+          <form v-else-if="tab === 'wallpaper'" style="max-width:560px" @submit.prevent="saveWallpaper">
+            <p class="note">Design the repeating tile of the desktop wallpaper. The preview shows exactly what the site will use.</p>
+            <div class="wp-prev" :style="wpStyle"></div>
+            <div class="wp-colors">
+              <div><label for="wp-base">Background color</label><input id="wp-base" v-model="wp.base" type="color"></div>
+              <div><label for="wp-cloud">Cloud color</label><input id="wp-cloud" v-model="wp.cloud" type="color"></div>
+            </div>
+            <div v-for="sl in SLIDERS" :key="sl.k" class="wp-row">
+              <label :for="'wp-' + sl.k">{{ sl.label }}</label>
+              <input :id="'wp-' + sl.k" v-model.number="wp[sl.k]" type="range" :min="sl.min" :max="sl.max" :step="sl.step">
+              <output>{{ wp[sl.k] }}</output>
+            </div>
+            <p class="acts">
+              <button class="btn pri" type="submit">Save</button>
+              <button class="btn" type="button" @click="wpRandom">Random seed</button>
+              <button class="btn" type="button" @click="wpReset">Reset</button>
+              <span :class="wpBad ? 'err' : 'ok'">{{ wpMsg }}</span>
+            </p>
+          </form>
 
           <form v-else style="max-width:520px" @submit.prevent="saveSettings">
             <label for="s-email">Email</label><input id="s-email" v-model="form.email" type="email">

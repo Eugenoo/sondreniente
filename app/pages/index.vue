@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ROOMS } from '~/data/site'
+import { ROOMS, wallpaperStyle } from '~/data/site'
 import RoomShopping from '~/components/room/Shopping.vue'
 import RoomAbout from '~/components/room/About.vue'
 import RoomLookbook from '~/components/room/Lookbook.vue'
@@ -13,7 +13,7 @@ import RoomMission from '~/components/room/Mission.vue'
 import RoomContact from '~/components/room/Contact.vue'
 
 const { lang, t, locale, setLang, initLang } = useLang()
-const { igURL, loadSite } = useSite()
+const { igURL, config, loadSite } = useSite()
 await callOnce('site', loadSite)
 const { wins, activeId, startOpen, open, close, focus, minimize, toggleTask } = useWindows()
 
@@ -23,6 +23,7 @@ const rooms: Record<string, any> = {
   mission: RoomMission, contact: RoomContact
 }
 const isOpen = (id: string) => wins.value.some(w => w.id === id)
+const wall = computed(() => wallpaperStyle(config.value.wallpaper))
 const icoOf = (id: string) => ROOMS.find(r => r.id === id)!.ico
 
 useHead({ htmlAttrs: { lang } })
@@ -59,7 +60,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div id="desktop" class="desktop-dark">
+  <div id="desktop" class="desktop-dark" :style="wall">
     <div class="sun" aria-hidden="true"></div>
     <div class="sea" aria-hidden="true"></div>
     <svg class="palms" viewBox="0 0 300 260" aria-hidden="true" v-html="palms"></svg>
@@ -69,7 +70,7 @@ onBeforeUnmount(() => {
         <img class="folder" :src="isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png'" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
       </button>
       <a class="icon" :href="igURL" target="_blank" rel="noopener">
-        <span class="ico" aria-hidden="true">🏄‍♀️</span><span>{{ t('r_instagram') }}</span>
+        <img class="folder" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
       </a>
     </nav>
   </div>
