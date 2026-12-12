@@ -72,12 +72,15 @@ onBeforeUnmount(() => {
     <svg class="palms" viewBox="0 0 300 260" aria-hidden="true" v-html="palms"></svg>
     <header class="brand"><h1><small>Welcome to</small>Sondreniente</h1></header>
     <nav class="icons" aria-label="Rooms">
-      <button class="icon" @click="startGlitch">
-        <img class="folder" src="/icons/this_computer.png" alt="" draggable="false"><span>{{ t('r_computer') }}</span>
-      </button>
-      <button v-for="r in ROOMS" :key="r.id" class="icon" @click="open(r.id)">
-        <img class="folder" :src="roomImg[r.id] ?? (isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
-      </button>
+      <template v-for="r in ROOMS" :key="r.id">
+        <!-- "my computer" sits between info.exe and the clock -->
+        <button v-if="r.id === 'clock'" class="icon" @click="startGlitch">
+          <img class="folder" src="/icons/this_computer.png" alt="" draggable="false"><span>{{ t('r_computer') }}</span>
+        </button>
+        <button class="icon" @click="open(r.id)">
+          <img class="folder" :src="roomImg[r.id] ?? (isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
+        </button>
+      </template>
       <a class="icon" :href="igURL" target="_blank" rel="noopener">
         <img class="folder" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
       </a>

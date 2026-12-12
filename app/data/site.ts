@@ -10,11 +10,11 @@ export const TRACKS: [string, string][] = [
 ]
 
 export const ROOMS = [
-  { id: 'clock',    ico: '⏰', w: 320, h: 420 },
-  { id: 'calculator', ico: '🧮', w: 320, h: 450 },
   { id: 'shopping', ico: '👛', w: 800, h: 640 },
   { id: 'about',    ico: '🐬', w: 560, h: 560 },
   { id: 'mission',  ico: '🧿', w: 560, h: 560 },
+  { id: 'clock',    ico: '⏰', w: 320, h: 420 },
+  { id: 'calculator', ico: '🧮', w: 320, h: 450 },
   { id: 'lookbook', ico: '👙', w: 700, h: 600 },
   { id: 'inspo',    ico: '🍬', w: 620, h: 560 },
   { id: 'pictures', ico: '🌊', w: 620, h: 520 },
