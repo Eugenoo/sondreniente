@@ -256,7 +256,7 @@ async function saveSettings() {
             <label for="s-ph">Phone (optional)</label><input id="s-ph" v-model="form.phone" type="text">
             <label for="s-sp">Spotify playlist link (optional)</label><input id="s-sp" v-model="form.spotify" type="text" placeholder="https://open.spotify.com/…">
             <label for="s-ci">Hat circumference (cm)</label><input id="s-ci" v-model.number="form.circumference" type="number" min="30" max="90">
-            <label for="s-ye">Lookbook years (comma separated)</label><input id="s-ye" v-model="form.years" type="text">
+            <label for="s-ye">Lookbook years (comma separated, empty = no lookbook)</label><input id="s-ye" v-model="form.years" type="text">
             <p class="acts"><button class="btn pri" type="submit">Save</button><span :class="settingsBad ? 'err' : 'ok'">{{ settingsMsg }}</span></p>
           </form>
         </template>

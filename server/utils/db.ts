@@ -26,7 +26,7 @@ const SEED_SETTINGS: Record<string, string> = {
   phone: '',
   spotify: '',
   circumference: '57',
-  lookbookYears: '[2023,2024,2025]'
+  lookbookYears: '[]'
 }
 
 export function useDb(): DatabaseSync {

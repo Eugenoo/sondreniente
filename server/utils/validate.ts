@@ -44,7 +44,7 @@ export function parseSettings(b: any) {
   const spotify = str(b?.spotify, 'spotify link', 300)
   if (spotify && !/^https?:\/\//i.test(spotify)) throw bad('spotify link must start with http:// or https://')
   const years = Array.isArray(b?.lookbookYears) ? b.lookbookYears.map((y: unknown) => int(y, 'lookbook year', 1990, 2100)) : null
-  if (!years || !years.length) throw bad('add at least one lookbook year')
+  if (!years) throw bad('lookbook years must be a list')
   const email = str(b?.email, 'email', 120, true)
   if (!/^[^\s@]+@[^\s@]+$/.test(email)) throw bad('email is not valid')
   return {
