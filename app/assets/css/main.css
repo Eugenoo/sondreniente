@@ -72,6 +72,7 @@ button,input,textarea{font:inherit;color:inherit}
 .startlist button,.startlist a{display:flex;gap:10px;align-items:center;background:none;border:0;padding:6px 8px;text-align:left;cursor:pointer;color:var(--ink);text-decoration:none;font-size:14px}
 .startlist button:hover,.startlist a:hover{background:var(--ultra);color:#fff}
 .startlist .ico{width:24px;text-align:center;font-size:18px}
+.startlist .heart{width:22px;height:20px;image-rendering:pixelated;vertical-align:middle;margin:0 1px}
 .startlist .sico{width:24px;height:24px;flex:none;object-fit:contain;user-select:none}
 .startlist .flip{display:inline-block;transform:rotate(180deg)}
 .startlist hr{border:0;border-top:1px solid var(--edge);border-bottom:1px solid #fff;margin:3px 0}

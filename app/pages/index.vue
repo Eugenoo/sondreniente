@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
       </template>
       <hr>
       <a href="https://odwrotnie.com" target="_blank" rel="noopener">
-        <img class="sico" src="/icons/tools.png" alt="" draggable="false"><span>made with 💚 by <span class="flip">odwrotnie</span></span>
+        <img class="sico" src="/icons/tools.png" alt="" draggable="false"><span>made with <img class="heart" src="/icons/heart.png" alt="love" draggable="false"> by <span class="flip">odwrotnie</span></span>
       </a>
       <a :href="igURL" target="_blank" rel="noopener">
         <img class="sico" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
