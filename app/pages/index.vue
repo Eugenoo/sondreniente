@@ -29,6 +29,19 @@ const roomImg: Record<string, string> = { contact: '/icons/phone.png', mission: 
 /* rooms that open empty for now: the ones that still wear the plain folder icon (gaming stays full) */
 const emptied = new Set(['shopping', 'about', 'mission', 'inspo', 'pictures', 'green'])
 const isOpen = (id: string) => wins.value.some(w => w.id === id)
+const iconOf = (id: string) => roomImg[id] ?? (isOpen(id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')
+
+/* a start menu taller than the screen drops the two desk tools so the rest fits without scrolling */
+const TOOLS = new Set(['clock', 'calculator'])
+const compactStart = ref(false)
+async function fitStart() {
+  if (!startOpen.value) return
+  compactStart.value = false
+  await nextTick()
+  const list = document.querySelector<HTMLElement>('.startlist')
+  compactStart.value = !!list && list.scrollHeight > list.clientHeight
+}
+watch(startOpen, fitStart)
 const wall = computed(() => wallpaperStyle(config.value.wallpaper))
 const icoOf = (id: string) => ROOMS.find(r => r.id === id)!.ico
 
@@ -54,6 +67,7 @@ onMounted(() => {
   timer = setInterval(() => (now.value = new Date()), 20000)
   document.addEventListener('pointerdown', onDocPointer)
   addEventListener('hashchange', fromHash)
+  addEventListener('resize', fitStart)
   const id = location.hash.slice(1)
   if (ROOMS.some(r => r.id === id)) open(id)
   else if (!matchMedia('(max-width:720px)').matches) open('shopping')
@@ -62,6 +76,7 @@ onBeforeUnmount(() => {
   clearInterval(timer)
   document.removeEventListener('pointerdown', onDocPointer)
   removeEventListener('hashchange', fromHash)
+  removeEventListener('resize', fitStart)
 })
 </script>
 
@@ -78,7 +93,7 @@ onBeforeUnmount(() => {
           <img class="folder" src="/icons/this_computer.png" alt="" draggable="false"><span>{{ t('r_computer') }}</span>
         </button>
         <button class="icon" @click="open(r.id)">
-          <img class="folder" :src="roomImg[r.id] ?? (isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
+          <img class="folder" :src="iconOf(r.id)" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
         </button>
       </template>
       <a class="icon" :href="igURL" target="_blank" rel="noopener">
@@ -101,15 +116,17 @@ onBeforeUnmount(() => {
   <div id="start" :hidden="!startOpen">
     <NuxtLink to="/admin" class="startband" title="Admin">Sondreniente</NuxtLink>
     <div class="startlist">
-      <button v-for="r in ROOMS" :key="r.id" @click="open(r.id)">
-        <span class="ico" aria-hidden="true">{{ r.ico }}</span><span>{{ t('r_' + r.id) }}</span>
-      </button>
+      <template v-for="r in ROOMS" :key="r.id">
+        <button v-if="!(compactStart && TOOLS.has(r.id))" @click="open(r.id)">
+          <img class="sico" :src="iconOf(r.id)" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
+        </button>
+      </template>
       <hr>
       <a href="https://odwrotnie.com" target="_blank" rel="noopener">
         <span class="ico" aria-hidden="true">🧵</span><span>made with 💚 by <span class="flip">odwrotnie</span></span>
       </a>
       <a :href="igURL" target="_blank" rel="noopener">
-        <span class="ico" aria-hidden="true">🏄‍♀️</span><span>{{ t('r_instagram') }}</span>
+        <img class="sico" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
       </a>
     </div>
   </div>

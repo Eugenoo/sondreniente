@@ -3,6 +3,8 @@ const { t } = useLang()
 const W = 360, H = 440
 const HATS = 12, SIZE = 56
 const imgs: HTMLImageElement[] = []
+let catcher: HTMLImageElement | undefined
+const CATCH_W = 76
 
 const cv = ref<HTMLCanvasElement>()
 const score = ref(0), lives = ref(3), best = ref(0)
@@ -23,8 +25,16 @@ function draw() {
     const w = im.naturalWidth * k, h = im.naturalHeight * k
     ctx.drawImage(im, i.x - w / 2, i.y - h / 2, w, h)
   })
-  ctx.font = '46px "Apple Color Emoji","Segoe UI Emoji",system-ui'
-  ctx.fillText('🧢', s.x, H - 30)
+  if (catcher?.naturalWidth) {
+    /* the catching hat is shown upside down so its opening faces the falling hats */
+    const h = CATCH_W * catcher.naturalHeight / catcher.naturalWidth
+    ctx.save(); ctx.translate(s.x, H - 30); ctx.scale(1, -1)
+    ctx.drawImage(catcher, -CATCH_W / 2, -h / 2, CATCH_W, h)
+    ctx.restore()
+  } else {
+    ctx.font = '46px "Apple Color Emoji","Segoe UI Emoji",system-ui'
+    ctx.fillText('🧢', s.x, H - 30)
+  }
 }
 function tick() {
   if (!s.run) return
@@ -72,6 +82,7 @@ const ku = (e: KeyboardEvent) => {
 
 onMounted(() => {
   ctx = cv.value!.getContext('2d')!
+  catcher = new Image(); catcher.onload = () => { if (!s.run) draw() }; catcher.src = '/hats/catcher.png'
   for (let n = 1; n <= HATS; n++) { const im = new Image(); im.src = `/hats/hat${n}.png`; imgs.push(im) }
   try { best.value = +localStorage.getItem('sond-best')! || 0 } catch (e) {}
   addEventListener('keydown', kd); addEventListener('keyup', ku)

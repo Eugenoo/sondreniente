@@ -8,7 +8,12 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'pl' },
       title: 'Sondreniente',
       meta: [{ name: 'viewport', content: 'width=device-width, initial-scale=1' }],
-      link: [{ rel: 'preload', href: '/fonts/windows-2000-thin.otf', as: 'font', type: 'font/otf', crossorigin: '' }]
+      link: [
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
+        { rel: 'icon', type: 'image/png', sizes: '64x64', href: '/favicon.png' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+        { rel: 'preload', href: '/fonts/windows-2000-thin.otf', as: 'font', type: 'font/otf', crossorigin: '' }
+      ]
     }
   }
 })
