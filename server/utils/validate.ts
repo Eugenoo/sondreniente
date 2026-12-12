@@ -1,3 +1,4 @@
+import { FONTS, DEFAULT_FONTS } from '../../app/data/site'
 const COLORS = ['sky', 'turq', 'blue', 'ultra', 'white', 'pink', 'green', 'gray', 'violet']
 const PATTERNS = ['stripes', 'dots', 'waves', 'half']
 const bad = (msg: string) => createError({ statusCode: 400, statusMessage: msg })
@@ -80,4 +81,18 @@ export function parseWallpaper(b: any) {
 }
 export function readWallpaper(raw: string | undefined) {
   try { return raw ? parseWallpaper(JSON.parse(raw)) : DEFAULT_WALLPAPER } catch { return DEFAULT_WALLPAPER }
+}
+
+export function parseFonts(b: any) {
+  const ids = FONTS.map(f => f.id)
+  /* colors are optional so fonts saved before colors existed still load */
+  const col = (v: unknown, name: string, d: string) => v === undefined ? d : hex(v, name)
+  return {
+    display: oneOf(b?.display, ids, 'heading font'), body: oneOf(b?.body, ids, 'text font'),
+    textColor: col(b?.textColor, 'text color', DEFAULT_FONTS.textColor), headColor: col(b?.headColor, 'heading color', DEFAULT_FONTS.headColor),
+    deskColor: col(b?.deskColor, 'desktop label color', DEFAULT_FONTS.deskColor), brandColor: col(b?.brandColor, 'desktop title color', DEFAULT_FONTS.brandColor)
+  }
+}
+export function readFonts(raw: string | undefined) {
+  try { return raw ? parseFonts(JSON.parse(raw)) : DEFAULT_FONTS } catch { return DEFAULT_FONTS }
 }

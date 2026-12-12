@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { COL, TINTS, DEFAULT_WALLPAPER, wallpaperStyle } from '~/data/site'
-import type { ProductRow, SiteData, Wallpaper } from '~/data/site'
+import { COL, TINTS, DEFAULT_WALLPAPER, wallpaperStyle, FONTS, DEFAULT_FONTS, fontStyle } from '~/data/site'
+import type { ProductRow, SiteData, Wallpaper, Fonts } from '~/data/site'
 
 useHead({ title: 'Admin · Sondreniente', meta: [{ name: 'robots', content: 'noindex' }], bodyAttrs: { class: 'admin' } })
 
@@ -9,7 +9,7 @@ const colorKeys = Object.keys(COL)
 const errText = (e: any) => e?.data?.statusMessage || e?.statusMessage || 'Something went wrong'
 
 const state = ref<'loading' | 'out' | 'in'>('loading')
-const tab = ref<'products' | 'settings' | 'wallpaper'>('products')
+const tab = ref<'products' | 'settings' | 'wallpaper' | 'fonts'>('products')
 const password = ref('')
 const loginError = ref('')
 
@@ -40,6 +40,16 @@ async function saveWallpaper() {
   try { await $fetch('/api/admin/wallpaper', { method: 'PUT', body: { ...wp } }); wpMsg.value = 'Saved' }
   catch (e) { wpMsg.value = errText(e); wpBad.value = true }
 }
+const fonts = reactive<Fonts>({ ...DEFAULT_FONTS })
+const fontsStyle = computed(() => fontStyle(fonts))
+const fontsMsg = ref('')
+const fontsBad = ref(false)
+const fontsReset = () => Object.assign(fonts, DEFAULT_FONTS)
+async function saveFonts() {
+  fontsMsg.value = ''; fontsBad.value = false
+  try { await $fetch('/api/admin/fonts', { method: 'PUT', body: { ...fonts } }); fontsMsg.value = 'Saved' }
+  catch (e) { fontsMsg.value = errText(e); fontsBad.value = true }
+}
 const settingsMsg = ref('')
 const settingsBad = ref(false)
 
@@ -48,6 +58,7 @@ async function load() {
   rows.value = d.products.map(p => ({ ...p }))
   Object.assign(form, { ...d.config, years: d.config.lookbookYears.join(', ') })
   Object.assign(wp, d.config.wallpaper)
+  Object.assign(fonts, d.config.fonts)
 }
 async function enter() {
   try { await $fetch('/api/admin/me'); await load(); state.value = 'in' } catch (e) { state.value = 'out' }
@@ -142,6 +153,7 @@ async function saveSettings() {
             <button class="tab" role="tab" :aria-selected="tab === 'products'" @click="tab = 'products'">Products</button>
             <button class="tab" role="tab" :aria-selected="tab === 'settings'" @click="tab = 'settings'">Site settings</button>
             <button class="tab" role="tab" :aria-selected="tab === 'wallpaper'" @click="tab = 'wallpaper'">Wallpaper</button>
+            <button class="tab" role="tab" :aria-selected="tab === 'fonts'" @click="tab = 'fonts'">Fonts</button>
           </div>
 
           <div v-if="tab === 'products'">
@@ -212,6 +224,29 @@ async function saveSettings() {
               <button class="btn" type="button" @click="wpRandom">Random seed</button>
               <button class="btn" type="button" @click="wpReset">Reset</button>
               <span :class="wpBad ? 'err' : 'ok'">{{ wpMsg }}</span>
+            </p>
+          </form>
+
+          <form v-else-if="tab === 'fonts'" style="max-width:560px" @submit.prevent="saveFonts">
+            <p class="note">Pick the fonts and colors of the text on the site. The R95 fonts are bitmap fonts: they look sharpest at the pixel size shown in their name, and slightly soft at other sizes.</p>
+            <label for="f-display">Headings, buttons and window titles</label>
+            <select id="f-display" v-model="fonts.display"><option v-for="f in FONTS" :key="f.id" :value="f.id">{{ f.label }}</option></select>
+            <label for="f-body">Text</label>
+            <select id="f-body" v-model="fonts.body"><option v-for="f in FONTS" :key="f.id" :value="f.id">{{ f.label }}</option></select>
+            <div class="wp-colors">
+              <div><label for="f-text">Text color</label><input id="f-text" v-model="fonts.textColor" type="color"></div>
+              <div><label for="f-head">Window headings</label><input id="f-head" v-model="fonts.headColor" type="color"></div>
+              <div><label for="f-brand">Desktop title</label><input id="f-brand" v-model="fonts.brandColor" type="color"></div>
+              <div><label for="f-desk">Icon labels</label><input id="f-desk" v-model="fonts.deskColor" type="color"></div>
+            </div>
+            <div class="font-prev" :style="fontsStyle">
+              <h3>Sondreniente · Hat shop</h3>
+              <p>Hand-sewn bucket hats in sunset colors. The quick brown fox jumps over the lazy dog. 0123456789 zażółć gęślą jaźń</p>
+            </div>
+            <p class="acts">
+              <button class="btn pri" type="submit">Save</button>
+              <button class="btn" type="button" @click="fontsReset">Reset</button>
+              <span :class="fontsBad ? 'err' : 'ok'">{{ fontsMsg }}</span>
             </p>
           </form>
 

@@ -1,7 +1,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/r95-fonts.css', '~/assets/css/main.css'],
   typescript: { strict: false },
   app: {
     head: {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ROOMS, wallpaperStyle } from '~/data/site'
+import { ROOMS, wallpaperStyle, fontStyle } from '~/data/site'
 import RoomShopping from '~/components/room/Shopping.vue'
 import RoomAbout from '~/components/room/About.vue'
 import RoomLookbook from '~/components/room/Lookbook.vue'
@@ -11,22 +11,28 @@ import RoomPaint from '~/components/room/Paint.vue'
 import RoomPictures from '~/components/room/Pictures.vue'
 import RoomMission from '~/components/room/Mission.vue'
 import RoomContact from '~/components/room/Contact.vue'
+import RoomClock from '~/components/room/Clock.vue'
+import RoomCalculator from '~/components/room/Calculator.vue'
 
 const { lang, t, locale, setLang, initLang } = useLang()
 const { igURL, config, loadSite } = useSite()
-await callOnce('site', loadSite)
+await callOnce('site', loadSite, { mode: 'navigation' })
+const { start: startGlitch } = useGlitch()
 const { wins, activeId, startOpen, open, close, focus, minimize, toggleTask } = useWindows()
 
 const rooms: Record<string, any> = {
   shopping: RoomShopping, about: RoomAbout, lookbook: RoomLookbook, music: RoomMusic, gaming: RoomGaming,
-  green: RoomColor, pink: RoomColor, inspo: RoomInspo, paint: RoomPaint, pictures: RoomPictures,
-  mission: RoomMission, contact: RoomContact
+  green: RoomColor, inspo: RoomInspo, paint: RoomPaint, pictures: RoomPictures,
+  mission: RoomMission, contact: RoomContact, clock: RoomClock, calculator: RoomCalculator
 }
+const roomImg: Record<string, string> = { contact: '/icons/phone.png', mission: '/icons/text_file_2.png', music: '/icons/music.png', paint: '/icons/paint.png', lookbook: '/icons/movies.png', clock: '/icons/clock.png', calculator: '/icons/calculator.png' }
+/* rooms that open empty for now: the ones that still wear the plain folder icon (gaming stays full) */
+const emptied = new Set(['shopping', 'about', 'mission', 'inspo', 'pictures', 'green'])
 const isOpen = (id: string) => wins.value.some(w => w.id === id)
 const wall = computed(() => wallpaperStyle(config.value.wallpaper))
 const icoOf = (id: string) => ROOMS.find(r => r.id === id)!.ico
 
-useHead({ htmlAttrs: { lang } })
+useHead({ htmlAttrs: { lang, style: computed(() => fontStyle(config.value.fonts)) } })
 
 const palms = palm(90, 60, 1.3, '#0d1240') + palm(200, 100, 1, '#0d1240')
 const now = ref<Date | null>(null)
@@ -64,10 +70,13 @@ onBeforeUnmount(() => {
     <div class="sun" aria-hidden="true"></div>
     <div class="sea" aria-hidden="true"></div>
     <svg class="palms" viewBox="0 0 300 260" aria-hidden="true" v-html="palms"></svg>
-    <header class="brand"><h1>Sondreniente</h1></header>
+    <header class="brand"><h1><small>Welcome to</small>Sondreniente</h1></header>
     <nav class="icons" aria-label="Rooms">
+      <button class="icon" @click="startGlitch">
+        <img class="folder" src="/icons/this_computer.png" alt="" draggable="false"><span>{{ t('r_computer') }}</span>
+      </button>
       <button v-for="r in ROOMS" :key="r.id" class="icon" @click="open(r.id)">
-        <img class="folder" :src="isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png'" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
+        <img class="folder" :src="roomImg[r.id] ?? (isOpen(r.id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
       </button>
       <a class="icon" :href="igURL" target="_blank" rel="noopener">
         <img class="folder" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
@@ -80,9 +89,11 @@ onBeforeUnmount(() => {
       v-for="w in wins" :key="w.id" :win="w" :ico="icoOf(w.id)" :active="activeId === w.id"
       @focus="focus(w.id)" @close="close(w.id)" @minimize="minimize(w.id)"
     >
-      <component :is="rooms[w.id]" v-bind="w.id === 'green' || w.id === 'pink' ? { room: w.id } : {}" />
+      <component :is="rooms[w.id]" v-if="!emptied.has(w.id)" v-bind="w.id === 'green' ? { room: w.id } : {}" />
     </WindowFrame>
   </div>
+
+  <GlitchWindows />
 
   <div id="start" :hidden="!startOpen">
     <NuxtLink to="/admin" class="startband" title="Admin">Sondreniente</NuxtLink>

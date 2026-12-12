@@ -10,17 +10,18 @@ export const TRACKS: [string, string][] = [
 ]
 
 export const ROOMS = [
+  { id: 'clock',    ico: '⏰', w: 320, h: 420 },
+  { id: 'calculator', ico: '🧮', w: 320, h: 450 },
   { id: 'shopping', ico: '👛', w: 800, h: 640 },
   { id: 'about',    ico: '🐬', w: 560, h: 560 },
-  { id: 'lookbook', ico: '👙', w: 700, h: 600 },
-  { id: 'music',    ico: '💿', w: 520, h: 520 },
-  { id: 'gaming',   ico: '👾', w: 440, h: 690 },
-  { id: 'green',    ico: '🌴', w: 700, h: 600 },
-  { id: 'pink',     ico: '💕', w: 700, h: 600 },
-  { id: 'inspo',    ico: '🍬', w: 620, h: 560 },
-  { id: 'paint',    ico: '🖼', w: 680, h: 600 },
-  { id: 'pictures', ico: '🌊', w: 620, h: 520 },
   { id: 'mission',  ico: '🧿', w: 560, h: 560 },
+  { id: 'lookbook', ico: '👙', w: 700, h: 600 },
+  { id: 'inspo',    ico: '🍬', w: 620, h: 560 },
+  { id: 'pictures', ico: '🌊', w: 620, h: 520 },
+  { id: 'gaming',   ico: '👾', w: 440, h: 690 },
+  { id: 'music',    ico: '💿', w: 520, h: 520 },
+  { id: 'paint',    ico: '🖼', w: 680, h: 600 },
+  { id: 'green',    ico: '🌴', w: 700, h: 600 },
   { id: 'contact',  ico: '🌎', w: 520, h: 460 }
 ]
 export type RoomId = typeof ROOMS[number]['id']
@@ -40,6 +41,25 @@ export function wallpaperStyle(w: Wallpaper) {
   return { backgroundColor: w.base, backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`, backgroundSize: `${w.size}px ${w.size}px` }
 }
 
+/* site fonts (headings + text), editable in /admin; each family is declared in assets/css */
+const R95_SIZES = [[8, 13], [10, 16], [12, 20], [14, 24], [18, 29], [24, 37]]
+export const FONTS: { id: string; label: string; family: string }[] = [
+  { id: 'win2000', label: 'Windows 2000', family: "'Windows 2000'" },
+  { id: 'winxp', label: 'Windows 2000 & XP', family: "'Windows XP'" },
+  { id: 'mssans', label: 'MS Sans Serif (TTF)', family: "'MS Sans Serif'" },
+  { id: 'times', label: 'Times New Roman', family: "'Times New Roman'" },
+  ...[['sans-serif', 'R95 Sans Serif', 'R95 Sans Serif'], ['sans-serif-hires', 'R95 Sans Serif HiRes', 'R95 Sans Serif HiRes'],
+    ['serif', 'R95 Serif', 'R95 Serif'], ['serif-hires', 'R95 Serif HiRes', 'R95 Serif HiRes']]
+    .flatMap(([id, label, fam]) => R95_SIZES.map(([pt, px]) => ({ id: `${id}-${pt}`, label: `${label} ${pt}pt (${px}px)`, family: `'${fam} ${pt}pt'` })))
+]
+export interface Fonts { display: string; body: string; textColor: string; headColor: string; deskColor: string; brandColor: string }
+export const DEFAULT_FONTS: Fonts = { display: 'win2000', body: 'win2000', textColor: '#0d1240', headColor: '#1b2bb8', deskColor: '#ffffff', brandColor: '#000000' }
+const stack = (id: string) => `${(FONTS.find(f => f.id === id) ?? FONTS[0]).family},Tahoma,sans-serif`
+export const fontStyle = (f: Fonts) => ({
+  '--display': stack(f.display), '--body': stack(f.body),
+  '--text-color': f.textColor, '--head-color': f.headColor, '--desk-color': f.deskColor, '--brand-color': f.brandColor
+})
+
 export interface Config {
   email: string
   instagram: string
@@ -48,6 +68,7 @@ export interface Config {
   circumference: number
   lookbookYears: number[]
   wallpaper: Wallpaper
+  fonts: Fonts
 }
 /* a product as the API sends it: colors are keys of COL */
 export interface ProductRow {

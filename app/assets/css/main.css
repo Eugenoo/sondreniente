@@ -1,17 +1,21 @@
 @font-face{font-family:'Windows 2000';src:url('/fonts/windows-2000-thin.otf') format('opentype');font-weight:100 900;font-style:normal;font-display:swap;size-adjust:160%}
+@font-face{font-family:'Windows XP';src:url('/fonts/windows-2000-and-xp.otf') format('opentype');font-weight:100 900;font-style:normal;font-display:swap;size-adjust:160%}
+@font-face{font-family:'MS Sans Serif';src:url('/fonts/ms-sans-serif.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'Times New Roman';src:url('/fonts/Times New Roman.ttf') format('truetype');font-weight:normal;font-style:normal;font-display:swap}
 :root{
   /* layout idea: a retro desktop, one window per room, Miami-sunset wallpaper, palette-only colors */
   --sky:#8fd9f5; --turq:#19c9c0; --blue:#2f6fe0; --ultra:#1b2bb8; --white:#ffffff;
   --pink:#ff77c0; --green:#3dd68c; --gray:#c9d0dc; --violet:#8b5cf6;
   --ink:#0d1240; --face:#dfe5f0; --edge:#55608a; --tb:40px;
   --display:'Windows 2000',Tahoma,sans-serif;
+  --text-color:#0d1240; --head-color:#1b2bb8; --desk-color:#ffffff; --brand-color:#000000;
   --body:'Windows 2000',Tahoma,sans-serif;
   --mono:'Windows 2000',Tahoma,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
-body{font:15px/1.5 var(--body);color:var(--ink);background-color:#3fb8e6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.04' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");overflow:hidden}
+body{font:15px/1.5 var(--body);color:var(--text-color);background-color:#3fb8e6;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='w'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.012 0.04' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -0.45'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23w)'/%3E%3C/svg%3E");overflow:hidden}
 button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:2px dashed var(--ultra);outline-offset:2px}
 .desktop-dark :focus-visible{outline-color:#fff}
@@ -37,10 +41,12 @@ button,input,textarea{font:inherit;color:inherit}
 .sea::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 8px,rgba(255,255,255,.28) 8px 10px)}
 .palms{position:absolute;right:2%;bottom:calc(24% - 10px);width:min(300px,42vw);height:auto}
 .brand{position:absolute;right:28px;top:18px;text-align:right;pointer-events:none}
-.brand h1{margin:0;font:600 clamp(30px,5vw,54px)/1 var(--display);color:#fff;letter-spacing:.02em;text-shadow:3px 3px 0 var(--pink),6px 6px 0 var(--ultra)}
+.brand h1{margin:0;font:600 clamp(40px,7vw,76px)/1 'Times New Roman',Times,serif;color:var(--brand-color);letter-spacing:.02em;text-shadow:none}
+.brand h1 small{display:block;font-size:.45em;font-weight:600;margin-bottom:.25em;letter-spacing:.04em}
 .brand p{margin:10px 0 0;font:600 12px var(--mono);color:#fff;letter-spacing:.08em;text-shadow:1px 1px 0 var(--ultra)}
 .icons{position:absolute;left:10px;top:10px;bottom:10px;display:grid;grid-auto-flow:column;grid-template-rows:repeat(auto-fill,88px);grid-auto-columns:104px;gap:2px;align-content:start;z-index:1}
-.icon{background:none;border:0;padding:6px 2px;color:#fff;text-align:center;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px/1.2 var(--body);text-shadow:0 1px 0 var(--ink),0 0 6px rgba(13,18,64,.7);height:88px;overflow:hidden}
+.icon{background:none;border:0;padding:6px 2px;color:var(--desk-color);text-align:center;cursor:pointer;text-decoration:none;display:flex;flex-direction:column;align-items:center;gap:3px;font:600 12px/1.2 var(--body);text-shadow:0 1px 0 var(--ink),0 0 6px rgba(13,18,64,.7);height:88px;overflow:hidden}
+.icon span{max-width:100%;overflow-wrap:anywhere}
 .icon .ico{font-size:34px;line-height:1.1}
 .icon .folder{width:40px;height:40px;object-fit:contain;image-rendering:pixelated;user-select:none}
 .icon:hover{background:rgba(27,43,184,.5)}
@@ -80,8 +86,39 @@ button,input,textarea{font:inherit;color:inherit}
 .wb{flex:1;overflow:auto;margin:3px;background:#fff;border:2px solid;border-color:var(--edge) #fff #fff var(--edge);padding:16px}
 .wb>*:first-child{margin-top:0}
 
+/* hung-computer prank (GlitchWindows): stacked ghost windows, each asking "cancel?" */
+.ghosts{position:fixed;inset:0 0 var(--tb) 0;z-index:900;pointer-events:none}
+.gshield{position:absolute;inset:0;pointer-events:auto}
+.ghost{left:var(--gx);top:var(--gy);width:360px;height:170px}
+.gico{width:18px;height:18px;image-rendering:auto}
+.gbody{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:8px 16px}
+.gbody p{margin:0 0 14px;font:600 16px var(--display)}
+.gbtns{display:flex;gap:10px;justify-content:center}
+.gbtns .btn{min-width:84px;cursor:pointer}
+/* minimize on a ghost window: slow error blink (3 flashes, well under the 3 Hz safe limit) */
+.ghost.err .wtb{animation:gerr .4s steps(1,end) 3}
+.ghost.err .wb{animation:gerrb .4s steps(1,end) 3}
+@keyframes gerr{0%{background:#d4144a}50%{background:linear-gradient(90deg,var(--ultra),var(--blue) 55%,var(--turq))}}
+@keyframes gerrb{0%{background:#ffe6f4}50%{background:#fff}}
+@media (prefers-reduced-motion:reduce){.ghost.err .wtb{animation:none;background:#d4144a}.ghost.err .wb{animation:none;background:#ffe6f4}}
+
+/* desk tools: clock + calculator */
+.clock95{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
+.clock95 svg{width:min(220px,100%);height:auto}
+.clock95 .digital{font:600 26px var(--display);color:var(--head-color);background:#e3fbf8;border:2px solid;border-color:var(--edge) #fff #fff var(--edge);padding:2px 14px;letter-spacing:.06em}
+.clock95 .cdate{text-transform:capitalize}
+.calc95{max-width:270px;margin:0 auto;outline:0}
+.cdisp{position:relative;margin-bottom:8px;padding:6px 8px;min-height:44px;text-align:right;overflow:hidden;white-space:nowrap;font:600 26px var(--mono);background:#fff;border:2px solid;border-color:var(--edge) #fff #fff var(--edge)}
+.cdisp .cm{position:absolute;left:6px;top:4px;font:600 12px var(--mono);color:var(--ultra)}
+.ctop{display:flex;gap:6px;margin:0 0 6px calc((100% - 30px) / 6 + 6px)}
+.ctop .btn{flex:1;padding:5px 0;color:#b0124f}
+.ckeys{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.ckeys .btn{padding:7px 0;text-align:center;font-family:var(--mono)}
+.ckeys .mem,.ckeys .op{color:#b0124f}
+.ckeys .equals{background:var(--turq)}
+
 /* content */
-.h{margin:0 0 6px;font:600 24px/1.15 var(--display);color:var(--ultra)}
+.h{margin:0 0 6px;font:600 24px/1.15 var(--display);color:var(--head-color)}
 .lead{margin:0 0 10px;max-width:60ch}
 .note{margin:0 0 12px;padding:8px 10px;background:#e6f7fd;border-left:4px solid var(--turq);max-width:60ch;font-size:14px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0}
@@ -119,7 +156,7 @@ a{color:var(--ultra);font-weight:600}
 .stickers{font-size:34px;line-height:1.4;letter-spacing:.2em;word-break:break-all}
 .m{display:grid;gap:10px;margin:14px 0}
 .m div{border:2px solid var(--ink);padding:10px 14px}
-.m b{display:block;font:600 18px var(--display);color:var(--ultra)}
+.m b{display:block;font:600 18px var(--display);color:var(--head-color)}
 .player{display:flex;gap:14px;align-items:center;padding:12px;border:2px solid var(--ink);background:linear-gradient(90deg,#e6f7fd,#ffe6f4);margin:10px 0}
 .eq{display:flex;align-items:flex-end;gap:3px;height:34px}
 .eq i{width:6px;height:6px;background:var(--ultra);display:block}
@@ -144,6 +181,7 @@ canvas{display:block;width:100%;height:auto;border:2px solid var(--ink);touch-ac
   .brand p{margin-top:6px}
   .icons{left:8px;right:8px;top:92px;grid-auto-flow:row;grid-template-columns:repeat(3,1fr);grid-template-rows:none;grid-auto-columns:auto;grid-auto-rows:88px;overflow:auto}
   .win{left:0!important;top:0!important;width:100%!important;height:100%!important}
+  .win.ghost{left:var(--gx)!important;top:var(--gy)!important;width:min(300px,80vw)!important;height:170px!important}
   .tbtn{flex:0 1 90px}
   .tray .clock{display:none}
   .wb{padding:12px}
@@ -173,9 +211,14 @@ input[type=text],input[type=password],input[type=number],input[type=email],selec
 
 /* admin: wallpaper designer */
 .wp-prev{height:220px;border:2px solid var(--ink);margin:0 0 12px}
-.wp-colors{display:flex;gap:18px;margin:0 0 10px}
+.wp-colors{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 10px}
 .wp-colors input[type=color]{display:block;width:64px;height:34px;padding:0;border:2px solid var(--ink);background:#fff;cursor:pointer}
 .wp-row{display:grid;grid-template-columns:1fr 60px;gap:2px 10px;align-items:center;margin:0 0 8px}
 .wp-row label{grid-column:1/-1;margin:0}
 .wp-row input[type=range]{width:100%}
 .wp-row output{font:600 13px var(--mono);text-align:right}
+
+/* admin: font picker preview */
+.font-prev{margin:14px 0;padding:12px 14px;background:#fff;border:2px solid var(--edge)}
+.font-prev h3{margin:0 0 6px;font:600 24px/1.15 var(--display);color:var(--head-color)}
+.font-prev p{margin:0;font:15px/1.5 var(--body);color:var(--text-color)}

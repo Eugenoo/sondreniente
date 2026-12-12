@@ -1,0 +1,25 @@
+/* MS Sans Serif / MS Serif bitmap fonts from github.com/React95/R95-fonts (@react95/fonts). Set font-size to native px height: 8pt=13 10pt=16 12pt=20 14pt=24 18pt=29 24pt=37 */
+@font-face{font-family:'R95 Sans Serif 8pt';src:url('/fonts/r95/sans-serif-8pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif 10pt';src:url('/fonts/r95/sans-serif-10pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif 12pt';src:url('/fonts/r95/sans-serif-12pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif 14pt';src:url('/fonts/r95/sans-serif-14pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif 18pt';src:url('/fonts/r95/sans-serif-18pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif 24pt';src:url('/fonts/r95/sans-serif-24pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 8pt';src:url('/fonts/r95/sans-serif-hires-8pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 10pt';src:url('/fonts/r95/sans-serif-hires-10pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 12pt';src:url('/fonts/r95/sans-serif-hires-12pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 14pt';src:url('/fonts/r95/sans-serif-hires-14pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 18pt';src:url('/fonts/r95/sans-serif-hires-18pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Sans Serif HiRes 24pt';src:url('/fonts/r95/sans-serif-hires-24pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 8pt';src:url('/fonts/r95/serif-8pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 10pt';src:url('/fonts/r95/serif-10pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 12pt';src:url('/fonts/r95/serif-12pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 14pt';src:url('/fonts/r95/serif-14pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 18pt';src:url('/fonts/r95/serif-18pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif 24pt';src:url('/fonts/r95/serif-24pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 8pt';src:url('/fonts/r95/serif-hires-8pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 10pt';src:url('/fonts/r95/serif-hires-10pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 12pt';src:url('/fonts/r95/serif-hires-12pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 14pt';src:url('/fonts/r95/serif-hires-14pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 18pt';src:url('/fonts/r95/serif-hires-18pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
+@font-face{font-family:'R95 Serif HiRes 24pt';src:url('/fonts/r95/serif-hires-24pt.woff2') format('woff2');font-weight:normal;font-style:normal;font-display:swap}
