@@ -4,20 +4,18 @@ export const COL = {
 }
 export const TINTS = ['#e6f7fd', '#e3fbf8', '#ffe6f4', '#efe9ff']
 
-export const TRACKS: [string, string][] = [
-  ['Moby', 'Porcelain'], ['Moby', 'Natural Blues'],
-  ['Moby', 'Why Does My Heart Feel So Bad?'], ['Jan Hammer', 'Crockett’s Theme']
-]
+export const SPOTIFY_PLAYLIST = 'https://open.spotify.com/playlist/3YkDJf2bNtDLAohBbvUPFz?si=0c6f522981b247c1'
 
 export const ROOMS = [
-  { id: 'shopping', ico: '👛', w: 800, h: 640 },
+  { id: 'shopping', w: 800, h: 640 },
   { id: 'about',    ico: '🐬', w: 560, h: 560 },
   { id: 'mission',  ico: '🧿', w: 560, h: 560 },
+  { id: 'computer', w: 520, h: 420 },
   { id: 'clock',    ico: '⏰', w: 320, h: 420 },
-  { id: 'calculator', ico: '🧮', w: 320, h: 450 },
-  { id: 'lookbook', ico: '👙', w: 700, h: 600 },
+  { id: 'calculator', w: 320, h: 450 },
+  { id: 'lookbook', w: 700, h: 600 },
   { id: 'inspo',    ico: '🍬', w: 620, h: 560 },
-  { id: 'pictures', ico: '🌊', w: 620, h: 520 },
+  { id: 'pictures', w: 620, h: 520 },
   { id: 'gaming',   ico: '👾', w: 440, h: 690 },
   { id: 'music',    ico: '💿', w: 520, h: 520 },
   { id: 'paint',    ico: '🖼', w: 680, h: 600 },

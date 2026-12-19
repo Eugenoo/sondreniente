@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { Win } from '~/composables/useWindows'
 
-const props = defineProps<{ win: Win; ico: string; active: boolean }>()
+const props = defineProps<{ win: Win; active: boolean }>()
 const emit = defineEmits<{ focus: []; close: []; minimize: [] }>()
 const { t } = useLang()
 const { TASKBAR } = useWindows()
@@ -29,7 +29,6 @@ function startDrag(e: PointerEvent) {
     @pointerdown.capture="emit('focus')"
   >
     <div class="wtb" @pointerdown="startDrag">
-      <span>{{ ico }}</span>
       <span :id="'tt-' + win.id" class="tt">{{ t('r_' + win.id) }}</span>
       <button class="bevel" title="–" :aria-label="t('minimize')" @click="emit('minimize')">_</button>
       <button class="bevel" :aria-label="t('close')" @click="emit('close')">×</button>

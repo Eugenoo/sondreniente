@@ -45,6 +45,9 @@ export function useDb(): DatabaseSync {
       sort INTEGER NOT NULL DEFAULT 0
     );
     CREATE TABLE IF NOT EXISTS admins (id INTEGER PRIMARY KEY CHECK (id = 1), password_hash TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS drawings (
+      id TEXT PRIMARY KEY, file TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'pending', created_at INTEGER NOT NULL
+    );
     CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);
   `)
   const cols = db.prepare('PRAGMA table_info(products)').all() as { name: string }[]

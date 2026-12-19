@@ -9,7 +9,7 @@ const colorKeys = Object.keys(COL)
 const errText = (e: any) => e?.data?.statusMessage || e?.statusMessage || 'Something went wrong'
 
 const state = ref<'loading' | 'out' | 'in'>('loading')
-const tab = ref<'products' | 'settings' | 'wallpaper' | 'fonts'>('products')
+const tab = ref<'products' | 'drawings' | 'settings' | 'wallpaper' | 'fonts'>('products')
 const password = ref('')
 const loginError = ref('')
 
@@ -53,7 +53,20 @@ async function saveFonts() {
 const settingsMsg = ref('')
 const settingsBad = ref(false)
 
+type Drawing = { id: string; url: string; status: 'pending' | 'approved' }
+const drawings = ref<Drawing[]>([])
+const pendingN = computed(() => drawings.value.filter(d => d.status === 'pending').length)
+const loadDrawings = async () => { drawings.value = await $fetch<Drawing[]>('/api/admin/drawings') }
+async function setDrawing(d: Drawing, status: Drawing['status']) {
+  try { await $fetch(`/api/admin/drawings/${d.id}`, { method: 'PUT', body: { status } }); d.status = status } catch (e) { alert(errText(e)) }
+}
+async function delDrawing(d: Drawing) {
+  if (!confirm('Delete this drawing for good?')) return
+  try { await $fetch(`/api/admin/drawings/${d.id}`, { method: 'DELETE' }); drawings.value = drawings.value.filter(x => x.id !== d.id) } catch (e) { alert(errText(e)) }
+}
+
 async function load() {
+  await loadDrawings()
   const d = await $fetch<SiteData>('/api/site')
   rows.value = d.products.map(p => ({ ...p }))
   Object.assign(form, { ...d.config, years: d.config.lookbookYears.join(', ') })
@@ -151,12 +164,28 @@ async function saveSettings() {
         <template v-else>
           <div class="tabs" role="tablist">
             <button class="tab" role="tab" :aria-selected="tab === 'products'" @click="tab = 'products'">Products</button>
+            <button class="tab" role="tab" :aria-selected="tab === 'drawings'" @click="tab = 'drawings'; loadDrawings()">Drawings<template v-if="pendingN"> ({{ pendingN }} new)</template></button>
             <button class="tab" role="tab" :aria-selected="tab === 'settings'" @click="tab = 'settings'">Site settings</button>
             <button class="tab" role="tab" :aria-selected="tab === 'wallpaper'" @click="tab = 'wallpaper'">Wallpaper</button>
             <button class="tab" role="tab" :aria-selected="tab === 'fonts'" @click="tab = 'fonts'">Fonts</button>
           </div>
 
-          <div v-if="tab === 'products'">
+          <div v-if="tab === 'drawings'">
+            <p class="note">Drawings from the paint room. The visitor always sees their own; only <b>approved</b> ones show in the public gallery.</p>
+            <div class="grid">
+              <figure v-for="d in drawings" :key="d.id" class="dw">
+                <img :src="d.url" alt="">
+                <span class="badge" :class="{ alt: d.status === 'approved' }">{{ d.status === 'approved' ? 'public' : 'waiting' }}</span>
+                <span class="acts">
+                  <button v-if="d.status === 'pending'" class="btn pri" @click="setDrawing(d, 'approved')">Approve</button>
+                  <button v-else class="btn" @click="setDrawing(d, 'pending')">Hide</button>
+                  <button class="btn" @click="delDrawing(d)">Delete</button>
+                </span>
+              </figure>
+            </div>
+          </div>
+
+          <div v-else-if="tab === 'products'">
             <p class="note">Leave <b>stock</b> empty for hats that are always available (sewn after the order). A number puts the hat in “Small batch”.</p>
             <div v-for="(r, i) in rows" :key="r.id" class="prow">
               <div>

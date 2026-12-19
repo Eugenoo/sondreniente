@@ -72,9 +72,7 @@ button,input,textarea{font:inherit;color:inherit}
 .startlist button,.startlist a{display:flex;gap:10px;align-items:center;background:none;border:0;padding:6px 8px;text-align:left;cursor:pointer;color:var(--ink);text-decoration:none;font-size:14px}
 .startlist button:hover,.startlist a:hover{background:var(--ultra);color:#fff}
 .startlist .ico{width:24px;text-align:center;font-size:18px}
-.startlist .heart{width:22px;height:20px;image-rendering:pixelated;vertical-align:middle;margin:0 1px}
 .startlist .sico{width:24px;height:24px;flex:none;object-fit:contain;user-select:none}
-.startlist .flip{display:inline-block;transform:rotate(180deg)}
 .startlist hr{border:0;border-top:1px solid var(--edge);border-bottom:1px solid #fff;margin:3px 0}
 
 /* windows */
@@ -87,22 +85,6 @@ button,input,textarea{font:inherit;color:inherit}
 .wtb button{width:22px;height:20px;padding:0;display:grid;place-items:center;cursor:pointer;color:var(--ink);font:600 13px/1 var(--mono)}
 .wb{flex:1;overflow:auto;margin:3px;background:#fff;border:2px solid;border-color:var(--edge) #fff #fff var(--edge);padding:16px}
 .wb>*:first-child{margin-top:0}
-
-/* hung-computer prank (GlitchWindows): stacked ghost windows, each asking "cancel?" */
-.ghosts{position:fixed;inset:0 0 var(--tb) 0;z-index:900;pointer-events:none}
-.gshield{position:absolute;inset:0;pointer-events:auto}
-.ghost{left:var(--gx);top:var(--gy);width:360px;height:170px}
-.gico{width:18px;height:18px;image-rendering:auto}
-.gbody{display:flex;flex-direction:column;justify-content:center;text-align:center;padding:8px 16px}
-.gbody p{margin:0 0 14px;font:600 16px var(--display)}
-.gbtns{display:flex;gap:10px;justify-content:center}
-.gbtns .btn{min-width:84px;cursor:pointer}
-/* minimize on a ghost window: slow error blink (3 flashes, well under the 3 Hz safe limit) */
-.ghost.err .wtb{animation:gerr .4s steps(1,end) 3}
-.ghost.err .wb{animation:gerrb .4s steps(1,end) 3}
-@keyframes gerr{0%{background:#d4144a}50%{background:linear-gradient(90deg,var(--ultra),var(--blue) 55%,var(--turq))}}
-@keyframes gerrb{0%{background:#ffe6f4}50%{background:#fff}}
-@media (prefers-reduced-motion:reduce){.ghost.err .wtb{animation:none;background:#d4144a}.ghost.err .wb{animation:none;background:#ffe6f4}}
 
 /* desk tools: clock + calculator */
 .clock95{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center}
@@ -224,3 +206,5 @@ input[type=text],input[type=password],input[type=number],input[type=email],selec
 .font-prev{margin:14px 0;padding:12px 14px;background:#fff;border:2px solid var(--edge)}
 .font-prev h3{margin:0 0 6px;font:600 24px/1.15 var(--display);color:var(--head-color)}
 .font-prev p{margin:0;font:15px/1.5 var(--body);color:var(--text-color)}
+.dw{margin:0;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.dw img{width:100%;height:auto;border:2px solid var(--ink);background:#fff;display:block}

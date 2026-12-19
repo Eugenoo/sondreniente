@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { TRACKS } from '~/data/site'
+import { SPOTIFY_PLAYLIST } from '~/data/site'
 
 const { t } = useLang()
-const { config } = useSite()
 const playing = ref(false)
 
 let ac: AudioContext, master: GainNode, noise: AudioBuffer
@@ -70,19 +69,12 @@ onBeforeUnmount(() => { stop(); if (ac) ac.close() })
 
 <template>
   <h2 class="h">{{ t('r_music') }}</h2>
-  <p class="lead">{{ t('music_intro') }}</p>
   <div class="player">
     <button class="btn pri" @click="toggle">{{ t(playing ? 'stop' : 'play') }}</button>
     <div><b>{{ t('fm_h') }}</b><div style="font-size:13px">{{ t('fm_note') }}</div></div>
     <div class="eq" :class="{ on: playing }" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
   </div>
-  <h3 class="h" style="font-size:19px">{{ t('tracks_h') }}</h3>
-  <ul class="tracks">
-    <li v-for="[a, s] in TRACKS" :key="a + s">
-      <b>{{ a }}</b> · <a :href="'https://open.spotify.com/search/' + encodeURIComponent(a + ' ' + s)" target="_blank" rel="noopener">{{ s }}</a>
-    </li>
-  </ul>
-  <p v-if="config.spotify">
-    <a class="btn pri" style="display:inline-block;text-decoration:none;color:var(--ink)" :href="config.spotify" target="_blank" rel="noopener">{{ t('playlist') }}</a>
+  <p>
+    <a class="btn pri" style="display:inline-block;text-decoration:none;color:var(--ink)" :href="SPOTIFY_PLAYLIST" target="_blank" rel="noopener">{{ t('playlist') }}</a>
   </p>
 </template>

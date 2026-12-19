@@ -17,7 +17,6 @@ import RoomCalculator from '~/components/room/Calculator.vue'
 const { lang, t, locale, setLang, initLang } = useLang()
 const { igURL, config, loadSite } = useSite()
 await callOnce('site', loadSite, { mode: 'navigation' })
-const { start: startGlitch } = useGlitch()
 const { wins, activeId, startOpen, open, close, focus, minimize, toggleTask } = useWindows()
 
 const rooms: Record<string, any> = {
@@ -25,9 +24,9 @@ const rooms: Record<string, any> = {
   green: RoomColor, inspo: RoomInspo, paint: RoomPaint, pictures: RoomPictures,
   mission: RoomMission, contact: RoomContact, clock: RoomClock, calculator: RoomCalculator
 }
-const roomImg: Record<string, string> = { contact: '/icons/phone.png', mission: '/icons/text_file_2.png', music: '/icons/music.png', paint: '/icons/paint.png', lookbook: '/icons/movies.png', clock: '/icons/clock.png', calculator: '/icons/calculator.png' }
+const roomImg: Record<string, string> = { computer: '/icons/this_computer.png', contact: '/icons/phone.png', mission: '/icons/text_file_2.png', music: '/icons/music.png', paint: '/icons/paint.png', lookbook: '/icons/movies.png', clock: '/icons/clock.png', calculator: '/icons/calculator.png' }
 /* rooms that open empty for now: the ones that still wear the plain folder icon (gaming stays full) */
-const emptied = new Set(['shopping', 'about', 'mission', 'inspo', 'pictures', 'green'])
+const emptied = new Set(['shopping', 'about', 'mission', 'inspo', 'pictures', 'green', 'computer', 'contact'])
 const isOpen = (id: string) => wins.value.some(w => w.id === id)
 const iconOf = (id: string) => roomImg[id] ?? (isOpen(id) ? '/icons/folder_open.png' : '/icons/folder_closed.png')
 
@@ -43,7 +42,6 @@ async function fitStart() {
 }
 watch(startOpen, fitStart)
 const wall = computed(() => wallpaperStyle(config.value.wallpaper))
-const icoOf = (id: string) => ROOMS.find(r => r.id === id)!.ico
 
 useHead({ htmlAttrs: { lang, style: computed(() => fontStyle(config.value.fonts)) } })
 
@@ -88,10 +86,6 @@ onBeforeUnmount(() => {
     <header class="brand"><h1><small>Welcome to</small>Sondreniente</h1></header>
     <nav class="icons" aria-label="Rooms">
       <template v-for="r in ROOMS" :key="r.id">
-        <!-- "my computer" sits between info.exe and the clock -->
-        <button v-if="r.id === 'clock'" class="icon" @click="startGlitch">
-          <img class="folder" src="/icons/this_computer.png" alt="" draggable="false"><span>{{ t('r_computer') }}</span>
-        </button>
         <button class="icon" @click="open(r.id)">
           <img class="folder" :src="iconOf(r.id)" alt="" draggable="false"><span>{{ t('r_' + r.id) }}</span>
         </button>
@@ -104,14 +98,12 @@ onBeforeUnmount(() => {
 
   <div id="wins">
     <WindowFrame
-      v-for="w in wins" :key="w.id" :win="w" :ico="icoOf(w.id)" :active="activeId === w.id"
+      v-for="w in wins" :key="w.id" :win="w" :active="activeId === w.id"
       @focus="focus(w.id)" @close="close(w.id)" @minimize="minimize(w.id)"
     >
       <component :is="rooms[w.id]" v-if="!emptied.has(w.id)" v-bind="w.id === 'green' ? { room: w.id } : {}" />
     </WindowFrame>
   </div>
-
-  <GlitchWindows />
 
   <div id="start" :hidden="!startOpen">
     <NuxtLink to="/admin" class="startband" title="Admin">Sondreniente</NuxtLink>
@@ -122,9 +114,6 @@ onBeforeUnmount(() => {
         </button>
       </template>
       <hr>
-      <a href="https://odwrotnie.com" target="_blank" rel="noopener">
-        <img class="sico" src="/icons/tools.png" alt="" draggable="false"><span>made with <img class="heart" src="/icons/heart.png" alt="love" draggable="false"> by <span class="flip">odwrotnie</span></span>
-      </a>
       <a :href="igURL" target="_blank" rel="noopener">
         <img class="sico" src="/icons/folder_closed.png" alt="" draggable="false"><span>{{ t('r_instagram') }}</span>
       </a>
@@ -137,14 +126,15 @@ onBeforeUnmount(() => {
       @click="startOpen = !startOpen"
     >
       <span class="logo" aria-hidden="true">
-        <i style="background:var(--turq)"></i><i style="background:var(--pink)"></i><i style="background:var(--ultra)"></i><i style="background:var(--green)"></i>
+        <i style="background:#7fe3ee"></i><i style="background:var(--pink)"></i><i style="background:var(--ultra)"></i><i style="background:var(--green)"></i>
       </span>Sondreniente
     </button>
     <div id="tasks">
       <button
         v-for="w in wins" :key="w.id" class="tbtn bevel" :class="{ pressed: activeId === w.id && !w.hidden }"
         @click="toggleTask(w.id)"
-      >{{ icoOf(w.id) }} <span>{{ t('r_' + w.id) }}</span></button>
+      >
+        <span>{{ t('r_' + w.id) }}</span></button>
     </div>
     <div class="tray">
       <div class="lang" role="group" aria-label="Language">

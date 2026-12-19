@@ -10,8 +10,7 @@ const grid = computed(() => !year.value ? '' : hatGrid(year.value, Object.values
 </script>
 
 <template>
-  <h2 class="h">{{ t('r_lookbook') }}</h2>
-  <p class="lead">{{ t(years.length ? 'lb_intro' : 'lb_empty') }}</p>
+  <h2 v-if="years.length" class="h">{{ t('r_lookbook') }}</h2>
   <div v-if="years.length" class="tabs" role="tablist">
     <button v-for="y in years" :key="y" class="tab" role="tab" :aria-selected="year === y" @click="picked = y">{{ y }}</button>
   </div>
